@@ -1,0 +1,27 @@
+{
+  "name": "@dezeta/prover-web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --pool=threads"
+  },
+  "dependencies": {
+    "@dezeta/protocol": "workspace:*",
+    "@dezeta/variant-core": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: false
+minimumReleaseAgeExclude:
+  - fastify@5.12.10
+nodeLinker: hoisted

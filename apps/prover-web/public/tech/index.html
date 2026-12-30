@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>DeZeta — 去中心化零信任身分驗證技術架構</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-1-fill: rgba(99, 199, 214, 0.12);
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', 'Noto Sans TC', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans TC', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', 'Noto Sans SC', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --panel-gradient-alt: linear-gradient(180deg, #18272c 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 13%, transparent);
+      --amber-border: color-mix(in srgb, var(--data-3) 38%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 13%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 38%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+      --coral-border: color-mix(in srgb, var(--data-4) 40%, transparent);
+
+      /* Shared semantic & focus tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.35rem + 3vw, 3.65rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--background);
+      color: var(--on-surface);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Non-Latin typography discipline */
+    html[lang^="zh"] .data-label,
+    html[lang^="ja"] .data-label,
+    html[lang^="zh"] .lang-btn,
+    html[lang^="ja"] .lang-btn,
+    html[lang^="zh"] .nav-link,
+    html[lang^="ja"] .nav-link {
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+
+    .section {
+      padding-block: var(--space-2xl);
+      border-bottom: var(--hairline);
+    }
+
+    .section-tight {
+      padding-block: var(--space-xl);
+      border-bottom: var(--hairline);
+    }
+
+    .section-band {
+      background: var(--surface-container-low);
+    }
+
+    /* Top Header Navigation */
+    .site-header {
+      background: var(--background);
+      border-bottom: var(--hairline);
+      padding-block: var(--space-md);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      font-family: var(--font-headline);
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* 品牌 logo：去背 PNG（dezeta_logo_transparent.png），高度可用 --logo-h 覆寫 */
+    .brand-mark img {
+      display: block;
+      width: auto;
+      height: var(--logo-h, 36px);
+    }
+
+    .brand-mark span {
+      color: var(--primary);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      border-radius: var(--rounded);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--primary);
+      background: var(--surface-container);
+    }
+
+    /* 回到 PIN 核實 Demo（應用入口 /）的連結 */
+    .nav-link-demo {
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      padding-inline: var(--space-md);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .nav-link-demo:hover {
+      color: var(--on-primary);
+      background: var(--primary);
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+
+    .lang-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .lang-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Typography */
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 var(--space-md);
+      max-width: 24ch;
+      white-space: pre-line;
+    }
+
+    /* 日文標題在「、」換行後，後半句（18 字）需要比 24ch 更寬才不會再折一行 */
+    html[lang="ja"] .hero-title {
+      max-width: 34ch;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.18;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 var(--space-md);
+      max-width: 34ch;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+      margin: 0;
+    }
+
+    .prose {
+      font-size: var(--body-size);
+      line-height: 1.65;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .prose strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Aurora Panels & Cards */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: filter var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .chip-sage {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+
+    .chip-cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .chip-amber {
+      background: var(--amber-tint);
+      color: var(--data-3);
+      border: 1px solid var(--amber-border);
+    }
+
+    .chip-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+
+    /* Section 1: Threat Matrix */
+    .threat-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .threat-btn {
+      min-height: 52px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .threat-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .threat-btn[aria-selected="true"] {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .threat-btn-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .threat-btn-title {
+      font-family: var(--font-headline);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .comp-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .comp-card.is-dezeta {
+      border-color: var(--cyan-border);
+      background: var(--panel-gradient-alt);
+    }
+
+    .comp-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    .comp-card.is-dezeta .comp-list li {
+      color: var(--on-surface);
+    }
+
+    /* Section 2: Protocol Workbench */
+    .workbench-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      margin-top: var(--space-xl);
+      align-items: start;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .control-select,
+    .control-number {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      width: 100%;
+    }
+
+    .control-select {
+      padding-right: var(--space-xl);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      gap: var(--space-sm);
+      align-items: center;
+      min-height: 44px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .identity-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      min-height: 44px;
+    }
+
+    .seg-btn {
+      border: 0;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .seg-btn.is-attacker[aria-pressed="true"] {
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .step-node {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .step-node:hover {
+      border-color: var(--outline);
+    }
+
+    .step-node[aria-current="step"] {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .step-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .svg-schematic-wrap {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .svg-schematic {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bitstring-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    .bit-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .bit-cell.is-one {
+      background: var(--cyan-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .bit-cell.is-mismatch {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .code-pre {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin: 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Section 3: Noise Mixer & Garbling Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xl);
+      margin-top: var(--space-xl);
+    }
+
+    .noise-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-block: var(--space-md);
+    }
+
+    .noise-cell {
+      min-height: 68px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: var(--space-xs);
+      transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .noise-cell:hover {
+      border-color: var(--primary);
+    }
+
+    .noise-cell.mode-0 {
+      background: var(--sage-tint);
+      border-color: var(--sage-border);
+      color: var(--tertiary);
+    }
+
+    .noise-cell.mode-1 {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      color: var(--data-3);
+    }
+
+    .noise-cell.mode-2 {
+      background: var(--coral-tint);
+      border-color: var(--coral-border);
+      color: var(--data-4);
+    }
+
+    .noise-cell.mode-3 {
+      background: var(--error-tint);
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+
+    .noise-idx {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .noise-mark {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .noise-code {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .xor-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+      padding-block: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .xor-row:last-child {
+      border-bottom: 0;
+    }
+
+    .xor-bits {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    /* Section 4: Ledger & Chart */
+    .ledger-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-xl);
+      margin-top: var(--space-xl);
+      align-items: start;
+    }
+
+    .chart-box {
+      position: relative;
+      min-height: 340px;
+      height: 340px;
+      width: 100%;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline-strong);
+      font-weight: 500;
+    }
+
+    .data-table td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    /* Section 5: Deployment Applications */
+    .app-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .app-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--primary);
+    }
+
+    .app-card h3 {
+      font-family: var(--font-headline);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: var(--space-xl);
+      background: var(--background);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .comparison-grid,
+      .workbench-layout,
+      .lab-grid,
+      .ledger-layout {
+        grid-template-columns: 1fr;
+      }
+      .step-strip {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding-inline: var(--space-md);
+      }
+      .section {
+        padding-block: var(--space-xl);
+      }
+      .nav-links {
+        display: none;
+      }
+      .xor-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#hero" class="brand-mark"><img src="/dezeta_logo_transparent.png" alt="DeZeta"></a>
+        <span class="brand-subtitle" data-i18n="brandSubtitle">去中心化零信任身分驗證架構</span>
+      </div>
+
+      <div class="header-controls">
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a href="#threats" class="nav-link" data-i18n="navThreats">AI 威脅對比</a>
+          <a href="#architecture" class="nav-link" data-i18n="navArch">動態協議模擬</a>
+          <a href="#noise-lab" class="nav-link" data-i18n="navLab">雜訊與混淆實驗室</a>
+          <a href="#ledger" class="nav-link" data-i18n="navLedger">帳本與應用</a>
+          <a href="https://dezeta.m-data.org/" class="nav-link nav-link-demo" data-i18n="navPinDemo">PIN 核實 Demo</a>
+        </nav>
+
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn" id="lang-zh-TW" aria-pressed="true" onclick="setLanguage('zh-TW')">繁中</button>
+          <button type="button" class="lang-btn" id="lang-zh-CN" aria-pressed="false" onclick="setLanguage('zh-CN')">簡中</button>
+          <button type="button" class="lang-btn" id="lang-ja" aria-pressed="false" onclick="setLanguage('ja')">日本語</button>
+          <button type="button" class="lang-btn" id="lang-en" aria-pressed="false" onclick="setLanguage('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="section">
+      <div class="container">
+        <p class="data-label" data-i18n="heroEyebrow">US PATENT 12,463,816 B2 · ZERO-SECRET IDENTITY ARCHITECTURE</p>
+        <h1 class="hero-title" data-i18n="heroTitle">當 AI 能偽造一切靜態特徵，
+真正的安全是不再儲存秘密。</h1>
+        <p class="lede" data-i18n="heroLede">傳統密碼與集中式生物辨識依賴「驗證端或裝置端保留原始秘密」，單點攻破即全面淪陷。DeZeta 以動態變異控制參數與不可逆數位信物為核心，在驗證過程中不留存任何原始特徵，正面瓦解 AI 深度偽造、資料庫外洩與終端私鑰竊取風險。</p>
+
+        <div class="hero-actions">
+          <a href="#architecture" class="btn-primary">
+            <i data-lucide="cpu" aria-hidden="true"></i>
+            <span data-i18n="heroCtaPrimary">啟動協議互動模擬</span>
+          </a>
+          <a href="#threats" class="btn-secondary">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span data-i18n="heroCtaSecondary">檢視 AI 攻擊防禦對比</span>
+          </a>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-tile">
+            <span class="data-label" data-i18n="m1Label">RAW SECRET RETENTION</span>
+            <div class="metric-value">0 Byte</div>
+            <span class="metric-delta" data-i18n="m1Delta">驗證端與帳本完全不儲存原始生物特徵或 PIN</span>
+          </article>
+
+          <article class="metric-tile">
+            <span class="data-label" data-i18n="m2Label">NOISE-MIXED PARTITION</span>
+            <div class="metric-value">16 Regions</div>
+            <span class="metric-delta" data-i18n="m2Delta">強度調變、子區替換與刮痕雜訊多層干擾</span>
+          </article>
+
+          <article class="metric-tile">
+            <span class="data-label" data-i18n="m3Label">EPHEMERAL TOKEN BANK</span>
+            <div class="metric-value">256+ / Batch</div>
+            <span class="metric-delta" data-i18n="m3Delta">單一特徵衍生海量不重複動態變異子題</span>
+          </article>
+
+          <article class="metric-tile">
+            <span class="data-label" data-i18n="m4Label">ZERO-TRUST TOPOLOGY</span>
+            <div class="metric-value">Online / Offline</div>
+            <span class="metric-delta" data-i18n="m4Delta">支援雙邊挑戰應答與 FIDO 離線裝置強化</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: AI-Era Threat Matrix -->
+    <section id="threats" class="section section-band reveal">
+      <div class="container">
+        <p class="data-label" data-i18n="s1Eyebrow">01 · AI-ERA THREAT LANDSCAPE VS. LEGACY AUTHENTICATION</p>
+        <h2 class="section-title" data-i18n="s1Title">為何傳統加密與單邊 FIDO 在 AI 時代出現結構性盲區</h2>
+        <p class="prose" data-i18n="s1Desc">無論是銀行主機集中儲存指紋與密碼，或是 FIDO 聯盟將公私鑰簽章責任轉嫁給使用者手機，只要「驗證憑證的基礎秘密」長期靜態存在於單一節點，AI 生成式攻擊與端點入侵就能精準鎖定目標。選擇下方攻擊情境，對比三代身分架構的防禦表現。</p>
+
+        <div class="threat-tabs" role="tablist" aria-label="AI Threat Scenarios">
+          <button type="button" class="threat-btn" role="tab" id="threat-btn-0" aria-selected="true" onclick="selectThreat(0)">
+            <span class="threat-btn-code">THREAT 01</span>
+            <span class="threat-btn-title" data-i18n="t0Tab">AI Deepfake 與靜態生物特徵重放</span>
+          </button>
+          <button type="button" class="threat-btn" role="tab" id="threat-btn-1" aria-selected="false" onclick="selectThreat(1)">
+            <span class="threat-btn-code">THREAT 02</span>
+            <span class="threat-btn-title" data-i18n="t1Tab">資料庫外洩與逆向特徵反推</span>
+          </button>
+          <button type="button" class="threat-btn" role="tab" id="threat-btn-2" aria-selected="false" onclick="selectThreat(2)">
+            <span class="threat-btn-code">THREAT 03</span>
+            <span class="threat-btn-title" data-i18n="t2Tab">終端設備破解與 FIDO 私鑰冒用</span>
+          </button>
+          <button type="button" class="threat-btn" role="tab" id="threat-btn-3" aria-selected="false" onclick="selectThreat(3)">
+            <span class="threat-btn-code">THREAT 04</span>
+            <span class="threat-btn-title" data-i18n="t3Tab">網路竊聽與 IoT 節點硬體掉包</span>
+          </button>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="comp-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <span class="data-label" data-i18n="compLegacyLabel">LEGACY CENTRALIZED</span>
+              <span class="status-chip chip-error" data-i18n="riskHigh">高風險曝險</span>
+            </div>
+            <h3 class="subhead" data-i18n="compLegacyHead">傳統密碼與集中式生物辨識</h3>
+            <ul class="comp-list" id="comp-legacy-list"></ul>
+          </article>
+
+          <article class="comp-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <span class="data-label" data-i18n="compFidoLabel">UNILATERAL PASSWORDLESS</span>
+              <span class="status-chip chip-amber" data-i18n="riskMed">單邊責任盲區</span>
+            </div>
+            <h3 class="subhead" data-i18n="compFidoHead">傳統無密碼架構 (如單邊 FIDO)</h3>
+            <ul class="comp-list" id="comp-fido-list"></ul>
+          </article>
+
+          <article class="comp-card is-dezeta">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <span class="data-label" data-i18n="compDezetaLabel">DEZETA ARCHITECTURE</span>
+              <span class="status-chip chip-sage" data-i18n="riskZero">零秘密零信任防禦</span>
+            </div>
+            <h3 class="subhead" data-i18n="compDezetaHead">DeZeta 去中心化動態驗證</h3>
+            <ul class="comp-list" id="comp-dezeta-list"></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Core Architecture & Protocol Workbench -->
+    <section id="architecture" class="section reveal">
+      <div class="container">
+        <p class="data-label" data-i18n="s2Eyebrow">02 · DYNAMIC PROOF CHALLENGE &amp; VARIATION CONTROL WORKBENCH</p>
+        <h2 class="section-title" data-i18n="s2Title">動態證明挑戰、變異特徵轉換與雙邊零信任運算流</h2>
+        <p class="prose" data-i18n="s2Desc">DeZeta 將「註冊／化身生成」與「登入／交易挑戰」拆解為不可逆的數學與特徵變異流程。證明端（Prover 11）依據驗證端（Verifier 10）發送的「變異控制參數」，即時切換特徵擷取或 PIN 轉換規則，產出當次專屬的「待比對解答資料」。調整下方參數，即時觀察 16 道證明子題與協議封包的演變。</p>
+
+        <div class="workbench-layout">
+          <!-- Left: Controls + SVG Schematic + Step Strip -->
+          <div class="panel">
+            <div class="control-grid">
+              <div class="field-group">
+                <label class="field-label" for="sim-subject" data-i18n="lblSubject">獨特特徵類型 (Unique Feature)</label>
+                <select id="sim-subject" class="control-select" onchange="updateSimulation()">
+                  <option value="biometric" data-i18n="optBio">自然人生物特徵 (指紋 / 聲紋 / 人臉)</option>
+                  <option value="pin" data-i18n="optPin">自然人 PIN 碼 + CRC 抗雜訊編碼</option>
+                  <option value="iot" data-i18n="optIot">IoT / 機器人 PUF 晶片指紋 + GPS</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sim-mode" data-i18n="lblTopology">比對部署架構 (Topology)</label>
+                <select id="sim-mode" class="control-select" onchange="updateSimulation()">
+                  <option value="prover-garble" data-i18n="optProver">Prover 邊緣比對 + 混淆判定回傳</option>
+                  <option value="verifier-only" data-i18n="optVerifier">Verifier 端比對 (解答資料不出庫)</option>
+                  <option value="shared-nfc" data-i18n="optNfc">共用終端機 + 專屬 NFC 混淆對應卡</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="sim-seed-range" data-i18n="lblVariantSeed">變異控制參數組 (Variant Seed 1–16)</label>
+                <div class="slider-row">
+                  <input type="range" id="sim-seed-range" min="1" max="16" value="5" oninput="syncSeedFromSlider(this.value)">
+                  <input type="number" id="sim-seed-number" class="control-number" min="1" max="16" value="5" oninput="syncSeedFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label" data-i18n="lblActor">測試主體身分 (Actor)</span>
+                <div class="identity-toggle" role="group" aria-label="Test Actor">
+                  <button type="button" class="seg-btn" id="actor-legit" aria-pressed="true" onclick="setActor(true)" data-i18n="btnLegit">本人即時特徵</button>
+                  <button type="button" class="seg-btn is-attacker" id="actor-attacker" aria-pressed="false" onclick="setActor(false)" data-i18n="btnAttacker">AI 竊取靜態樣本</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5-Step Flow Selector -->
+            <div class="step-strip" role="tablist" aria-label="Protocol Stages">
+              <button type="button" class="step-node" id="pstep-0" aria-current="step" onclick="setProtocolStep(0)">
+                <span class="step-num">STEP 01</span>
+                <span class="step-label" data-i18n="ps0">化身數位信物</span>
+              </button>
+              <button type="button" class="step-node" id="pstep-1" onclick="setProtocolStep(1)">
+                <span class="step-num">STEP 02</span>
+                <span class="step-label" data-i18n="ps1">組裝證明挑戰</span>
+              </button>
+              <button type="button" class="step-node" id="pstep-2" onclick="setProtocolStep(2)">
+                <span class="step-num">STEP 03</span>
+                <span class="step-label" data-i18n="ps2">變異特徵轉換</span>
+              </button>
+              <button type="button" class="step-node" id="pstep-3" onclick="setProtocolStep(3)">
+                <span class="step-num">STEP 04</span>
+                <span class="step-label" data-i18n="ps3">解混淆與比對</span>
+              </button>
+              <button type="button" class="step-node" id="pstep-4" onclick="setProtocolStep(4)">
+                <span class="step-num">STEP 05</span>
+                <span class="step-label" data-i18n="ps4">判定與擴充題庫</span>
+              </button>
+            </div>
+
+            <!-- Interactive SVG Architecture Diagram -->
+            <div class="svg-schematic-wrap">
+              <svg class="svg-schematic" viewBox="0 0 720 230" role="img" aria-label="DeZeta System Architecture Diagram">
+                <defs>
+                  <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+                  </marker>
+                  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"></path>
+                  </marker>
+                </defs>
+
+                <!-- Node: User / IoT -->
+                <rect id="svg-node-user" x="14" y="65" width="128" height="96" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="78" y="92" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11">USER / IOT 21</text>
+                <text id="svg-user-sub" x="78" y="114" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="600">Unique Feature</text>
+                <text x="78" y="138" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">Zero Local Storage</text>
+
+                <!-- Node: First Prover -->
+                <rect id="svg-node-prover" x="188" y="34" width="176" height="158" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="276" y="56" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11">FIRST PROVER 11</text>
+                <text x="276" y="78" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="600">Param &amp; Feature 200/201</text>
+                <rect x="204" y="92" width="144" height="34" rx="6" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="276" y="113" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">Garble 51 / De-Garble 52</text>
+                <rect x="204" y="136" width="144" height="38" rx="6" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text id="svg-prover-bot" x="276" y="159" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">Comparison 202 / MPC</text>
+
+                <!-- Node: Verifier -->
+                <rect id="svg-node-verifier" x="412" y="34" width="152" height="158" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="488" y="56" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11">VERIFIER 10</text>
+                <text x="488" y="78" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="600">Exec Unit 101</text>
+                <rect x="426" y="92" width="124" height="34" rx="6" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="488" y="113" text-anchor="middle" fill="var(--data-3)" font-family="var(--font-label)" font-size="10">Noise Mixer 62</text>
+                <rect x="426" y="136" width="124" height="38" rx="6" fill="var(--background)" stroke="var(--outline-variant)"/>
+                <text x="488" y="159" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">Protocol 101 De-Garble</text>
+
+                <!-- Node: Blockchain / Ledger -->
+                <rect id="svg-node-ledger" x="598" y="54" width="108" height="118" rx="10" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+                <text x="652" y="80" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="11">LEDGER 60</text>
+                <text x="652" y="104" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="12" font-weight="600">Sub-Questions</text>
+                <text x="652" y="126" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">did:zeta:sov</text>
+                <text x="652" y="148" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">NFT Bank</text>
+
+                <!-- Links -->
+                <line id="svg-link-up" x1="142" y1="113" x2="184" y2="113" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow-muted)"/>
+                <line id="svg-link-pv" x1="364" y1="90" x2="408" y2="90" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow-muted)"/>
+                <line id="svg-link-vp" x1="412" y1="138" x2="368" y2="138" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow-muted)"/>
+                <line id="svg-link-vl" x1="564" y1="113" x2="594" y2="113" stroke="var(--outline)" stroke-width="2" marker-end="url(#arrow-muted)"/>
+              </svg>
+            </div>
+
+            <div class="well">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-xs);">
+                <span class="data-label" id="sim-step-badge">STEP 01 · AVATAR TOKEN GENERATION</span>
+                <button type="button" class="btn-secondary" style="min-height:36px;padding:var(--space-xs) var(--space-md);font-size:0.8125rem;" onclick="advanceProtocolStep()" data-i18n="btnNextStep">推進至下一階段 →</button>
+              </div>
+              <p class="prose" id="sim-step-desc" style="font-size:0.95rem;"></p>
+            </div>
+          </div>
+
+          <!-- Right: Live 16-Sub-Question Bitstring + Payload Inspector -->
+          <div style="display:flex;flex-direction:column;gap:var(--space-lg);">
+            <article class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+                <span class="data-label" data-i18n="outMatchTitle">16 道證明子題比對結果矩陣 (Answer Set vs. Result)</span>
+                <span class="status-chip chip-sage" id="sim-verdict-chip">AUTHENTICATED</span>
+              </div>
+
+              <div style="margin-top:var(--space-md);">
+                <span class="field-label" data-i18n="lblExpectedSet">預期解答陣列 (Expected Answer Set · 16-bit)</span>
+                <div class="bitstring-row" id="expected-bits"></div>
+              </div>
+
+              <div style="margin-top:var(--space-md);">
+                <span class="field-label" data-i18n="lblObservedSet">本次比對回傳陣列 (To-Be-Compared Result)</span>
+                <div class="bitstring-row" id="observed-bits"></div>
+              </div>
+
+              <p class="prose" id="sim-verdict-note" style="margin-top:var(--space-md);font-size:0.9rem;"></p>
+            </article>
+
+            <article class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-sm);">
+                <span class="data-label" data-i18n="outJsonTitle">即時證明請求封包格式 (FIG. 4A–4E / 8D SCHEMA)</span>
+                <span class="status-chip chip-cyan" id="sim-schema-tag">PROTOCOL 101</span>
+              </div>
+              <pre class="code-pre" id="sim-json-preview"></pre>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Noise Mixer & XOR Garbling Lab -->
+    <section id="noise-lab" class="section section-band reveal">
+      <div class="container">
+        <p class="data-label" data-i18n="s3Eyebrow">03 · NOISE MIXER 62 &amp; ANTI-EAVESDROPPING GARBLING LAB</p>
+        <h2 class="section-title" data-i18n="s3Title">16 子區域雜訊混合器與雙端 XOR 防竊聽協定</h2>
+        <p class="prose" data-i18n="s3Desc">即使攻擊者截獲了證明請求或回傳訊號，也無法從中還原特徵。驗證執行單元內建的「雜訊混合器（Noise Mixer 62）」會將變異特徵圖譜切分為 16 個子區域並注入三類非破壞性干擾；同時傳輸層透過與「防竊聽協定參數」綁定的 XOR 查表進行位元混淆，確保線上封包全程零明文。</p>
+
+        <div class="lab-grid">
+          <!-- Left: 16-Sub-Region Noise Mixer -->
+          <article class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-sm);">
+              <div>
+                <span class="data-label" data-i18n="labNoiseTag">FIG. 6B / 7A / 7B · SUB-REGION NOISE MIXER</span>
+                <h3 class="subhead" style="margin-top:var(--space-xs);margin-bottom:0;" data-i18n="labNoiseTitle">16 子區域混合雜訊矩陣 (點擊任一區塊切換干擾模式)</h3>
+              </div>
+              <button type="button" class="btn-secondary" style="min-height:40px;padding:var(--space-xs) var(--space-md);font-size:0.8125rem;" onclick="randomizeNoiseMatrix()" data-i18n="btnRandomNoise">隨機重新混合雜訊</button>
+            </div>
+
+            <div class="legend-row">
+              <span class="status-chip chip-sage" data-i18n="legClean">O (00) 無雜訊原區</span>
+              <span class="status-chip chip-amber" data-i18n="legMod">X₁ (01) 訊號強度調變</span>
+              <span class="status-chip chip-cyan" style="border-color:var(--coral-border);background:var(--coral-tint);color:var(--data-4);" data-i18n="legRep">X₂ (10) 跨區資料替換</span>
+              <span class="status-chip chip-error" data-i18n="legScr">X₃ (11) 刻意刮痕注入</span>
+            </div>
+
+            <div class="noise-matrix" id="noise-matrix-grid" role="group" aria-label="16 Sub-region Noise Grid"></div>
+
+            <div class="well">
+              <span class="data-label" data-i18n="labArrayLabel">高強度交易驗證回傳之「雜訊方法解答陣列」 (Strong Verification Answer Array)</span>
+              <div style="margin-top:var(--space-xs);font-family:var(--font-label);font-size:0.875rem;color:var(--on-surface);word-break:break-all;" id="noise-array-binary"></div>
+              <div style="margin-top:var(--space-xs);font-family:var(--font-label);font-size:0.8125rem;color:var(--primary);word-break:break-all;" id="noise-array-methods"></div>
+            </div>
+          </article>
+
+          <!-- Right: XOR Anti-Eavesdropping Pipeline -->
+          <article class="panel">
+            <span class="data-label" data-i18n="labXorTag">FIG. 3B / 4C · ANTI-EAVESDROPPING PROTOCOL</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);" data-i18n="labXorTitle">防竊聽位元混淆 (XOR Garbling Pipeline)</h3>
+            <p class="prose" style="font-size:0.9375rem;margin-bottom:var(--space-md);" data-i18n="labXorDesc">切換驗證端指定的防竊聽協定參數（Protocol 101–104），觀察原本的 16 位元比對解答集合如何在傳送端經由 XOR 表轉譯為密態序列，並於接收端精準還原。</p>
+
+            <div class="field-group" style="margin-bottom:var(--space-md);">
+              <label class="field-label" for="xor-protocol-select" data-i18n="lblXorKey">選擇防竊聽協定參數 (Verifier Protocol Key)</label>
+              <select id="xor-protocol-select" class="control-select" onchange="updateXorPipeline()">
+                <option value="101">Protocol 101 — Mask 1011001010011100</option>
+                <option value="102">Protocol 102 — Mask 0110110101100011</option>
+                <option value="103">Protocol 103 — Mask 1100101001011010</option>
+                <option value="104">Protocol 104 — Mask 0011110011000101</option>
+              </select>
+            </div>
+
+            <div class="well">
+              <div class="xor-row">
+                <span class="data-label" data-i18n="xorRow1">1. 原始解答集 31</span>
+                <span class="xor-bits" id="xor-orig" style="color:var(--on-surface);"></span>
+              </div>
+              <div class="xor-row">
+                <span class="data-label" data-i18n="xorRow2">2. XOR 表遮罩 30</span>
+                <span class="xor-bits" id="xor-mask" style="color:var(--data-3);"></span>
+              </div>
+              <div class="xor-row">
+                <span class="data-label" data-i18n="xorRow3">3. 線上混淆封包 32</span>
+                <span class="xor-bits" id="xor-garbled" style="color:var(--primary);"></span>
+              </div>
+              <div class="xor-row">
+                <span class="data-label" data-i18n="xorRow4">4. 驗證端還原 33</span>
+                <span class="xor-bits" id="xor-restored" style="color:var(--tertiary);"></span>
+              </div>
+            </div>
+
+            <p class="prose" style="font-size:0.875rem;margin-top:var(--space-md);" data-i18n="labXorNote">註：在共用終端機情境（如 ATM、商店讀卡機、共享汽車門鎖）中，使用者可透過個人專屬 NFC IC 卡（User Garbling Corresponding Unit 53）提供個人混淆參數表，並支援透過多方計算（MPC）與邊緣運算封裝比對流程，降低終端運算負擔。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Ledger, DID & Dynamic Question Bank Expansion -->
+    <section id="ledger" class="section reveal">
+      <div class="container">
+        <p class="data-label" data-i18n="s4Eyebrow">04 · UNTAMPERABLE DIGITAL LEDGER, DID &amp; EVOLVING NFT QUESTION BANK</p>
+        <h2 class="section-title" data-i18n="s4Title">不可竄改數位帳本、DID 綁定與越用越強的動態題庫</h2>
+        <p class="prose" data-i18n="s4Desc">透過將加密或混淆後的「變異資料—變異特徵」成對寫入不可竄改數位帳本（如區塊鏈 60）並綁定去中心化識別碼（did:zeta:sov:...），每次成功的驗證或高價值授權都能即時衍生全新 ID（如 1234567890 → 0987654321）與新子題群組。這些紀錄可視為使用者專屬的不可替代代幣（NFT）信用憑證，且全程不保留任何隱私個資，天然符合 GDPR 規範。</p>
+
+        <div class="ledger-layout">
+          <article class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md);">
+              <div>
+                <span class="data-label" data-i18n="chartTag">QUESTION BANK GROWTH VS. STATIC EXPOSURE</span>
+                <h3 class="subhead" style="margin-top:var(--space-xs);margin-bottom:0;" data-i18n="chartTitle">累計認證次數對變異題庫規模與秘密曝險率的影響</h3>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="questionGrowthChart" aria-label="Question Bank Growth Chart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel">
+            <span class="data-label" data-i18n="ledgerTableTag">LEDGER RECORD PROGRESSION · ID LINKAGE</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);" data-i18n="ledgerTableTitle">數位帳本動態擴充與跨裝置可信關聯範例</h3>
+
+            <div class="table-wrap" style="margin-top:var(--space-md);">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thStage">階段 / 交易事件</th>
+                    <th data-i18n="thId">帳本識別碼 / DID</th>
+                    <th data-i18n="thTokens">新增變異子題數</th>
+                    <th data-i18n="thEffect">零信任安全效益</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-i18n="r1Stage">化身註冊 (Avatar Producing)</td>
+                    <td class="mono-cell">ID 1234567890<br>did:zeta:sov:WRfXPg...</td>
+                    <td class="mono-cell">256 Sub-Questions<br>(abcDeF1–256)</td>
+                    <td data-i18n="r1Eff">公鑰綁定 DID，私鑰加密子題上鏈，零原始特徵留存</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="r2Stage">高金額授權交易</td>
+                    <td class="mono-cell">ID 0987654321<br>(Linked → 1234567890)</td>
+                    <td class="mono-cell">+128 Sub-Questions<br>(New Factor / Face)</td>
+                    <td data-i18n="r2Eff">結合多指紋與聲紋/人臉確認清醒且非脅迫，啟動高權限轉帳</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="r3Stage">跨裝置信用 / NFT 紀錄</td>
+                    <td class="mono-cell">NFT Group + QR<br>(Cross-Device)</td>
+                    <td class="mono-cell">Continuous Growth</td>
+                    <td data-i18n="r3Eff">形成隨時間演進的個人信用與生物特徵軌跡，免重複 KYC</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Real-World Zero-Trust Deployment Scenarios -->
+    <section id="applications" class="section section-band reveal">
+      <div class="container">
+        <p class="data-label" data-i18n="s5Eyebrow">05 · REAL-WORLD ZERO-TRUST DEPLOYMENT SCENARIOS</p>
+        <h2 class="section-title" data-i18n="s5Title">從離線載具、防黃牛票券到 IoT 與 DAO 的全場域零信任落地</h2>
+        <p class="prose" data-i18n="s5Desc">DeZeta 的核心驗證邏輯不侷限於雲端登入，更能延伸至無法隨時連網的硬體終端、跨組織多方簽章以及機器對機器（M2M）身分防偽架構。</p>
+
+        <div class="card-grid" style="margin-top:var(--space-xl);">
+          <article class="app-card">
+            <div class="app-card-head">
+              <i data-lucide="smartphone" aria-hidden="true"></i>
+              <span class="data-label" data-i18n="app1Tag">OFFLINE &amp; FIDO 2FA</span>
+            </div>
+            <h3 data-i18n="app1Title">離線終端、共享載具與冷錢包強化</h3>
+            <p class="prose" style="font-size:0.9375rem;" data-i18n="app1Desc">使用者裝置（手機、共享汽車、機車或加密貨幣冷錢包）產出證明請求後即刻刪除原始特徵。離線狀態下仍可完成零信任解鎖；證明請求於使用次數或時效屆滿後自動失效並要求重產，也能作為 FIDO 登入的第二道雙向驗證因子。</p>
+          </article>
+
+          <article class="app-card">
+            <div class="app-card-head">
+              <i data-lucide="ticket" aria-hidden="true"></i>
+              <span class="data-label" data-i18n="app2Tag">NON-TRANSFERABLE TICKET</span>
+            </div>
+            <h3 data-i18n="app2Title">不可轉讓數位票券與防黃牛驗證</h3>
+            <p class="prose" style="font-size:0.9375rem;" data-i18n="app2Desc">票券（900）將一次性密碼 OTP（9001）與證明請求（9002）封裝於數位檔案中。驗票時先比對首次生成時間戳與最新儲存時間：若一致代表未曾轉移可直接放行；若時間戳不一致，則強制要求持票人以本人特徵開啟 OTP。</p>
+          </article>
+
+          <article class="app-card">
+            <div class="app-card-head">
+              <i data-lucide="file-signature" aria-hidden="true"></i>
+              <span class="data-label" data-i18n="app3Tag">MULTI-PARTY CONTRACT / DAO</span>
+            </div>
+            <h3 data-i18n="app3Title">企業、組織與 DAO 多方數位合約簽署</h3>
+            <p class="prose" style="font-size:0.9375rem;" data-i18n="app3Desc">針對需多人核准的數位合約或鏈上智能合約（1001），系統可將合約內容分別封裝於對應使用者的專屬證明請求（1111–1115）中；唯有所有指定簽署人皆以對應化身特徵解鎖並確認後，合約方正式生效。</p>
+          </article>
+
+          <article class="app-card">
+            <div class="app-card-head">
+              <i data-lucide="cpu" aria-hidden="true"></i>
+              <span class="data-label" data-i18n="app4Tag">IOT &amp; ROBOTICS MESH</span>
+            </div>
+            <h3 data-i18n="app4Title">IoT 與機器人 PUF + GPS 雙重防掉包</h3>
+            <p class="prose" style="font-size:0.9375rem;" data-i18n="app4Desc">出廠階段以積體電路 PUF 物理不可複製功能作為第一獨特特徵寫入帳本；部署初始化後將實體 GPS 位置納入第二獨特特徵，藉此同時防範遠端偽造節點入侵與實體設備遭拔除掉包之攻擊。</p>
+          </article>
+
+          <article class="app-card">
+            <div class="app-card-head">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span class="data-label" data-i18n="app5Tag">PRIVACY BENEFIT SHARING</span>
+            </div>
+            <h3 data-i18n="app5Title">免個資跨站登入與廣告分潤機制</h3>
+            <p class="prose" style="font-size:0.9375rem;" data-i18n="app5Desc">使用者透過入口網站或 App 產生變異特徵並上傳不可竄改資料庫後即可獲取專屬回饋；第三方服務（電商、網銀、社群）串接該變異題庫完成 zero-PII 登入驗證，並向生態維護方提供分潤。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand-mark" style="--logo-h:26px;"><img src="/dezeta_logo_transparent.png" alt="DeZeta"></div>
+        <p class="prose" style="font-size:0.875rem;margin-top:var(--space-xs);" data-i18n="footerTech">去中心化零信任身分驗證技術展示架構 · 核心技術依據美國發明專利 US 12,463,816 B2 設計說明。</p>
+      </div>
+      <div class="data-label" data-i18n="footerMeta">ZERO RAW SECRET STORAGE · DYNAMIC PROOF CHALLENGE · MULTI-LANGUAGE SHOWCASE</div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. State & Four-Language Dictionary (Backtick literals for safety)
+    // =========================================================================
+    let currentLang = `zh-TW`;
+    let currentThreatIdx = 0;
+    let currentStepIdx = 0;
+    let currentActorLegit = true;
+    let growthChartInstance = null;
+
+    // 16 sub-region noise modes: 0=Clean(O/00), 1=IntensityMod(X1/01), 2=Replacement(X2/10), 3=Scratch(X3/11)
+    const noiseGridState = [0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 1, 0, 0];
+
+    const I18N = {
+      'zh-TW': {
+        pageTitle: `DeZeta — 去中心化零信任身分驗證技術架構`,
+        brandSubtitle: `去中心化零信任身分驗證架構`,
+        navThreats: `AI 威脅對比`,
+        navArch: `動態協議模擬`,
+        navLab: `雜訊與混淆實驗室`,
+        navLedger: `帳本與應用`,
+        navPinDemo: `PIN 核實 Demo`,
+        heroEyebrow: `US PATENT 12,463,816 B2 · ZERO-SECRET IDENTITY ARCHITECTURE`,
+        heroTitle: `當 AI 能偽造一切靜態特徵，\n真正的安全是不再儲存秘密。`,
+        heroLede: `傳統密碼與集中式生物辨識依賴「驗證端或裝置端保留原始秘密」，單點攻破即全面淪陷。DeZeta 以動態變異控制參數與不可逆數位信物為核心，在驗證過程中不留存任何原始特徵，正面瓦解 AI 深度偽造、資料庫外洩與終端私鑰竊取風險。`,
+        heroCtaPrimary: `啟動協議互動模擬`,
+        heroCtaSecondary: `檢視 AI 攻擊防禦對比`,
+        m1Label: `原始秘密留存量`,
+        m1Delta: `驗證端與帳本完全不儲存原始生物特徵或 PIN`,
+        m2Label: `雜訊混合切分矩陣`,
+        m2Delta: `強度調變、子區替換與刮痕雜訊多層干擾`,
+        m3Label: `動態變異信物題庫`,
+        m3Delta: `單一特徵衍生海量不重複動態變異子題`,
+        m4Label: `零信任部署拓撲`,
+        m4Delta: `支援雙邊挑戰應答與 FIDO 離線裝置強化`,
+        s1Eyebrow: `01 · AI-ERA THREAT LANDSCAPE VS. LEGACY AUTHENTICATION`,
+        s1Title: `為何傳統加密與單邊 FIDO 在 AI 時代出現結構性盲區`,
+        s1Desc: `無論是銀行主機集中儲存指紋與密碼，或是 FIDO 聯盟將公私鑰簽章責任轉嫁給使用者手機，只要「驗證憑證的基礎秘密」長期靜態存在於單一節點，AI 生成式攻擊與端點入侵就能精準鎖定目標。選擇下方攻擊情境，對比三代身分架構的防禦表現。`,
+        t0Tab: `AI Deepfake 與靜態生物特徵重放`,
+        t1Tab: `資料庫外洩與逆向特徵反推`,
+        t2Tab: `終端設備破解與 FIDO 私鑰冒用`,
+        t3Tab: `網路竊聽與 IoT 節點硬體掉包`,
+        compLegacyLabel: `傳統集中式驗證`,
+        riskHigh: `高風險曝險`,
+        compLegacyHead: `傳統密碼與集中式生物辨識`,
+        compFidoLabel: `單邊無密碼架構`,
+        riskMed: `單邊責任盲區`,
+        compFidoHead: `傳統無密碼架構 (如單邊 FIDO)`,
+        compDezetaLabel: `DEZETA 零信任架構`,
+        riskZero: `零秘密零信任防禦`,
+        compDezetaHead: `DeZeta 去中心化動態驗證`,
+        s2Eyebrow: `02 · DYNAMIC PROOF CHALLENGE & VARIATION CONTROL WORKBENCH`,
+        s2Title: `動態證明挑戰、變異特徵轉換與雙邊零信任運算流`,
+        s2Desc: `DeZeta 將「註冊／化身生成」與「登入／交易挑戰」拆解為不可逆的數學與特徵變異流程。證明端（Prover 11）依據驗證端（Verifier 10）發送的「變異控制參數」，即時切換特徵擷取或 PIN 轉換規則，產出當次專屬的「待比對解答資料」。調整下方參數，即時觀察 16 道證明子題與協議封包的演變。`,
+        lblSubject: `獨特特徵類型 (Unique Feature)`,
+        optBio: `自然人生物特徵 (指紋 / 聲紋 / 人臉)`,
+        optPin: `自然人 PIN 碼 + CRC 抗雜訊編碼`,
+        optIot: `IoT / 機器人 PUF 晶片指紋 + GPS`,
+        lblTopology: `比對部署架構 (Topology)`,
+        optProver: `Prover 邊緣比對 + 混淆判定回傳`,
+        optVerifier: `Verifier 端比對 (解答資料不出庫)`,
+        optNfc: `共用終端機 + 專屬 NFC 混淆對應卡`,
+        lblVariantSeed: `變異控制參數組 (Variant Seed 1–16)`,
+        lblActor: `測試主體身分 (Actor)`,
+        btnLegit: `本人即時特徵`,
+        btnAttacker: `AI 竊取靜態樣本`,
+        ps0: `化身數位信物`,
+        ps1: `組裝證明挑戰`,
+        ps2: `變異特徵轉換`,
+        ps3: `解混淆與比對`,
+        ps4: `判定與擴充題庫`,
+        btnNextStep: `推進至下一階段 →`,
+        outMatchTitle: `16 道證明子題比對結果矩陣 (Answer Set vs. Result)`,
+        lblExpectedSet: `預期解答陣列 (Expected Answer Set · 16-bit)`,
+        lblObservedSet: `本次比對回傳陣列 (To-Be-Compared Result)`,
+        outJsonTitle: `即時證明請求封包格式 (FIG. 4A–4E / 8D SCHEMA)`,
+        s3Eyebrow: `03 · NOISE MIXER 62 & ANTI-EAVESDROPPING GARBLING LAB`,
+        s3Title: `16 子區域雜訊混合器與雙端 XOR 防竊聽協定`,
+        s3Desc: `即使攻擊者截獲了證明請求或回傳訊號，也無法從中還原特徵。驗證執行單元內建的「雜訊混合器（Noise Mixer 62）」會將變異特徵圖譜切分為 16 個子區域並注入三類非破壞性干擾；同時傳輸層透過與「防竊聽協定參數」綁定的 XOR 查表進行位元混淆，確保線上封包全程零明文。`,
+        labNoiseTag: `FIG. 6B / 7A / 7B · 16 子區域雜訊混合器`,
+        labNoiseTitle: `16 子區域混合雜訊矩陣 (點擊任一區塊切換干擾模式)`,
+        btnRandomNoise: `隨機重新混合雜訊`,
+        legClean: `O (00) 無雜訊原區`,
+        legMod: `X₁ (01) 訊號強度調變`,
+        legRep: `X₂ (10) 跨區資料替換`,
+        legScr: `X₃ (11) 刻意刮痕注入`,
+        labArrayLabel: `高強度交易驗證回傳之「雜訊方法解答陣列」 (Strong Verification Answer Array)`,
+        labXorTag: `FIG. 3B / 4C · 防竊聽位元混淆協定`,
+        labXorTitle: `防竊聽位元混淆 (XOR Garbling Pipeline)`,
+        labXorDesc: `切換驗證端指定的防竊聽協定參數（Protocol 101–104），觀察原本的 16 位元比對解答集合如何在傳送端經由 XOR 表轉譯為密態序列，並於接收端精準還原。`,
+        lblXorKey: `選擇防竊聽協定參數 (Verifier Protocol Key)`,
+        xorRow1: `1. 原始解答集 31`,
+        xorRow2: `2. XOR 表遮罩 30`,
+        xorRow3: `3. 線上混淆封包 32`,
+        xorRow4: `4. 驗證端還原 33`,
+        labXorNote: `註：在共用終端機情境（如 ATM、商店讀卡機、共享汽車門鎖）中，使用者可透過個人專屬 NFC IC 卡（User Garbling Corresponding Unit 53）提供個人混淆參數表，並支援透過多方計算（MPC）與邊緣運算封裝比對流程，降低終端運算負擔。`,
+        s4Eyebrow: `04 · UNTAMPERABLE DIGITAL LEDGER, DID & EVOLVING NFT QUESTION BANK`,
+        s4Title: `不可竄改數位帳本、DID 綁定與越用越強的動態題庫`,
+        s4Desc: `透過將加密或混淆後的「變異資料—變異特徵」成對寫入不可竄改數位帳本（如區塊鏈 60）並綁定去中心化識別碼（did:zeta:sov:...），每次成功的驗證或高價值授權都能即時衍生全新 ID（如 1234567890 → 0987654321）與新子題群組。這些紀錄可視為使用者專屬的不可替代代幣（NFT）信用憑證，且全程不保留任何隱私個資，天然符合 GDPR 規範。`,
+        chartTag: `題庫成長與曝險對比曲線`,
+        chartTitle: `累計認證次數對變異題庫規模與秘密曝險率的影響`,
+        ledgerTableTag: `帳本動態關聯紀錄`,
+        ledgerTableTitle: `數位帳本動態擴充與跨裝置可信關聯範例`,
+        thStage: `階段 / 交易事件`,
+        thId: `帳本識別碼 / DID`,
+        thTokens: `新增變異子題數`,
+        thEffect: `零信任安全效益`,
+        r1Stage: `化身註冊 (Avatar Producing)`,
+        r1Eff: `公鑰綁定 DID，私鑰加密子題上鏈，零原始特徵留存`,
+        r2Stage: `高金額授權交易`,
+        r2Eff: `結合多指紋與聲紋/人臉確認清醒且非脅迫，啟動高權限轉帳`,
+        r3Stage: `跨裝置信用 / NFT 紀錄`,
+        r3Eff: `形成隨時間演進的個人信用與生物特徵軌跡，免重複 KYC`,
+        s5Eyebrow: `05 · REAL-WORLD ZERO-TRUST DEPLOYMENT SCENARIOS`,
+        s5Title: `從離線載具、防黃牛票券到 IoT 與 DAO 的全場域零信任落地`,
+        s5Desc: `DeZeta 的核心驗證邏輯不侷限於雲端登入，更能延伸至無法隨時連網的硬體終端、跨組織多方簽章以及機器對機器（M2M）身分防偽架構。`,
+        app1Tag: `離線終端與 FIDO 雙因子`,
+        app1Title: `離線終端、共享載具與冷錢包強化`,
+        app1Desc: `使用者裝置（手機、共享汽車、機車或加密貨幣冷錢包）產出證明請求後即刻刪除原始特徵。離線狀態下仍可完成零信任解鎖；證明請求於使用次數或時效屆滿後自動失效並要求重產，也能作為 FIDO 登入的第二道雙向驗證因子。`,
+        app2Tag: `不可轉讓數位票券`,
+        app2Title: `不可轉讓數位票券與防黃牛驗證`,
+        app2Desc: `票券（900）將一次性密碼 OTP（9001）與證明請求（9002）封裝於數位檔案中。驗票時先比對首次生成時間戳與最新儲存時間：若一致代表未曾轉移可直接放行；若時間戳不一致，則強制要求持票人以本人特徵開啟 OTP。`,
+        app3Tag: `多方數位合約與 DAO`,
+        app3Title: `企業、組織與 DAO 多方數位合約簽署`,
+        app3Desc: `針對需多人核准的數位合約或鏈上智能合約（1001），系統可將合約內容分別封裝於對應使用者的專屬證明請求（1111–1115）中；唯有所有指定簽署人皆以對應化身特徵解鎖並確認後，合約方正式生效。`,
+        app4Tag: `IoT 與機器人零信任網格`,
+        app4Title: `IoT 與機器人 PUF + GPS 雙重防掉包`,
+        app4Desc: `出廠階段以積體電路 PUF 物理不可複製功能作為第一獨特特徵寫入帳本；部署初始化後將實體 GPS 位置納入第二獨特特徵，藉此同時防範遠端偽造節點入侵與實體設備遭拔除掉包之攻擊。`,
+        app5Tag: `隱私友善分潤生態`,
+        app5Title: `免個資跨站登入與廣告分潤機制`,
+        app5Desc: `使用者透過入口網站或 App 產生變異特徵並上傳不可竄改資料庫後即可獲取專屬回饋；第三方服務（電商、網銀、社群）串接該變異題庫完成 zero-PII 登入驗證，並向生態維護方提供分潤。`,
+        footerTech: `去中心化零信任身分驗證技術展示架構 · 核心技術依據美國發明專利 US 12,463,816 B2 設計說明。`,
+        footerMeta: `ZERO RAW SECRET STORAGE · DYNAMIC PROOF CHALLENGE · MULTI-LANGUAGE SHOWCASE`,
+        // Dynamic simulation & threat texts
+        threats: [
+          {
+            legacy: [
+              `原始臉部影像、指紋或聲紋長期存於主機，一旦樣本遭 AI 複製即可反覆通過靜態比對。`,
+              `缺乏動態切換的隨機挑戰機制，無法分辨即時本人與預錄 Deepfake 合成影像。`
+            ],
+            fido: [
+              `驗證僅在手機本地端單向解鎖私鑰，遠端服務器（Verifier）無法參與並確認當下特徵轉換狀態。`,
+              `AI 繞過本地感測或針對單一帳號進行社交工程誘騙後，遠端系統難以及時介入強制換題。`
+            ],
+            dezeta: [
+              `每次挑戰皆由 Verifier 隨機挑選變異控制參數，即時切換特徵轉換規則，靜態 AI 樣本完全無法命中。`,
+              `可整合多重指紋排列組合、聲紋口令、人臉深度與體溫感測，確認使用者清醒且未受脅迫。`,
+              `搭配 16 子區域雜訊混合器，迫使證明端精準指出雜訊座標與添加方式，徹底封殺重放攻擊。`
+            ]
+          },
+          {
+            legacy: [
+              `帳號密碼或生物特徵模板集中存放於銀行或平台資料庫，單一資料外洩即導致所有關聯帳戶全面淪陷。`,
+              `駭客取得雜湊或明文特徵後，即可跨站發動 AI 自動化撞庫攻擊。`
+            ],
+            fido: [
+              `公鑰雖存於伺服器端，但私鑰與個人特徵對應完全集中於使用者裝置，無法防止使用者端備份檔或裝置遭滲透。`,
+              `跨平台同步私鑰若遭雲端帳號連動入侵，將連帶暴露所有綁定服務。`
+            ],
+            dezeta: [
+              `帳本僅儲存經「變異控制參數 + 混淆參數」轉換後的「變異獨特特徵」，數學上無法從解答資料逆向反推原始秘密。`,
+              `證明子題可進一步以「個人專屬 NFC 混淆對應卡」與隨機亂數進行 XOR 混淆後再上鏈。`,
+              `每次成功驗證皆擴充全新變異子題（如 abcDeF1–256），即使單批歷史子題曝光也不影響未來安全。`
+            ]
+          },
+          {
+            legacy: [
+              `密碼一旦被鍵盤側錄或釣魚取得，攻擊者即可在任意遠端裝置無阻登入。`,
+              `手機遺失且螢幕密碼遭破解時，App 內儲存的憑證與生物快取直接暴露。`
+            ],
+            fido: [
+              `FIDO 將保護私鑰與執行驗證的風險全數轉嫁給使用者；若手機遭木馬攻破並取得私鑰使用權甚至替換公鑰，銀行帳戶仍會被盜領。`,
+              `公私鑰綁定靜態裝置，缺乏雙邊動態特徵抽考機制。`
+            ],
+            dezeta: [
+              `採挑戰—應答（Challenge-Response）雙邊互信架構，證明端在生成證明請求後即刪除原始特徵，裝置內不留底。`,
+              `可結合「共用終端 + 專屬 NFC 混淆對應卡（53）」：必須持有實體 NFC 混淆表並即時提供本人特徵，缺一不可。`,
+              `支持於 FIDO 註冊與登入階段嵌入 DeZeta DID 作為第二驗證因子，補強 FIDO 單邊認證盲區。`
+            ]
+          },
+          {
+            legacy: [
+              `明文或弱加密認證封包在傳輸過程中易遭側錄與重放；IoT 裝置金鑰寫死於韌體極易遭擷取仿冒。`,
+              `合法 IoT 感測器若被實體拔除並替換為惡意設備，後端難以察覺異常。`
+            ],
+            fido: [
+              `FIDO 主要設計面向自然人瀏覽器與手機，缺乏針對無螢幕 IoT / 機器人結合實體位置特徵的零信任防偽機制。`,
+              `缺乏傳輸層針對每次判定回傳的動態防竊聽位元遮罩。`
+            ],
+            dezeta: [
+              `Verifier 每次挑戰皆夾帶專屬「防竊聽協定參數（Protocol 101）」，將回傳之 16 位元判定結果再次進行 XOR 混淆。`,
+              `IoT 設備於出廠時以晶片 PUF 電子指紋作為第一特徵，部署後加入 GPS 位置作為第二特徵進行雙因子連帶認證。`,
+              `有效阻絕遠端節點偽裝與現場硬體拔除掉包，實現機器對機器（M2M）去中心化零信任架構。`
+            ]
+          }
+        ],
+        steps: [
+          {
+            badge: `STEP 01 · 化身產出數位信物`,
+            desc: `於化身註冊階段，使用者提供一次性的獨特特徵，並搭配多組不同的「變異資料（Variant Data）」生成多枚互不相同且不可逆的數位信物（171、172…）。原始特徵隨即銷毀，僅將變異子題寫入不可竄改帳本。`
+          },
+          {
+            badge: `STEP 02 · 組裝證明請求挑戰`,
+            desc: `當需要驗證身分時，驗證執行單元（101）依據使用者 DID（did:zeta:sov:...）從題庫中抽出對應子題，並混入其他使用者的干擾子題，組成包含 16 道子題與防竊聽協定參數的「證明問題集合」。`
+          },
+          {
+            badge: `STEP 03 · 變異控制參數即時轉換`,
+            desc: `訊號收發器（203）接收證明請求後，將「變異資料」送往參數處理單元（201），即時切換特徵擷取規則（200）或 PIN 轉換規則（800），對受測者當下提供的特徵進行同規則變異轉換，產出待比對解答。`
+          },
+          {
+            badge: `STEP 04 · 解混淆與雙邊比對`,
+            desc: `若子題經過混淆加密，解混淆單元（52 / 822）會依混淆參數（及 NFC 混淆表）還原變異參考答案，交由比對單元（202）逐題核對 16 道子題，得出精確的 16 位元真假比對結果（或於 Verifier 端進行零曝光比對）。`
+          },
+          {
+            badge: `STEP 05 · 防竊聽回傳與題庫擴充`,
+            desc: `比對結果經防竊聽協定（Protocol 101）再次 XOR 混淆後傳回 Verifier。驗證通過後，系統除放行登入／高金額交易，亦可將本次新產生的變異資料對寫回帳本（新 ID 0987654321），持續壯大防禦題庫。`
+          }
+        ],
+        verdictPass: `驗證通過 · 16/16 一致`,
+        verdictFail: `驗證拒絕 · 偵測到特徵不符`,
+        verdictNotePass: `即時變異轉換產出的 16 位元結果與預期解答集合「{bits}」完全吻合。即使 AI 攔截過往的靜態資料，也無法推算本次變異控制參數（Seed #{seed}）的轉換結果。`,
+        verdictNoteFail: `攻擊者試圖以 AI 合成或竊取的靜態樣本回應動態變異挑戰，由於無法依照 Seed #{seed} 的變異控制參數切換提取規則，待比對解答在關鍵位元（紅色標記）與預期陣列不符，系統立即拒絕存取。`,
+        chartDataset1: `累計不重複變異子題數 (題)`,
+        chartDataset2: `原始秘密曝險率 (%)`,
+        chartAxisX: `累計驗證 / 重要交易次數`,
+        chartAxisY1: `動態變異子題總量`,
+        chartAxisY2: `原始特徵曝險率 (%)`,
+        noiseMethods: [`O (無雜訊)`, `X₁ (強度調變)`, `X₂ (跨區替換)`, `X₃ (刮痕注入)`]
+      },
+      'zh-CN': {
+        pageTitle: `DeZeta — 去中心化零信任身份验证技术架构`,
+        brandSubtitle: `去中心化零信任身份验证架构`,
+        navThreats: `AI 威胁对比`,
+        navArch: `动态协议模拟`,
+        navLab: `噪声与混淆实验室`,
+        navLedger: `账本与应用`,
+        navPinDemo: `PIN 核实 Demo`,
+        heroEyebrow: `US PATENT 12,463,816 B2 · ZERO-SECRET IDENTITY ARCHITECTURE`,
+        heroTitle: `当 AI 能伪造一切静态特征，\n真正的安全是不再存储秘密。`,
+        heroLede: `传统密码与集中式生物识别依赖“验证端或设备端保留原始秘密”，单点攻破即全面沦陷。DeZeta 以动态变异控制参数与不可逆数字信物为核心，在验证过程中不留存任何原始特征，正面瓦解 AI 深度伪造、数据库泄露与终端私钥窃取风险。`,
+        heroCtaPrimary: `启动协议互动模拟`,
+        heroCtaSecondary: `查看 AI 攻击防御对比`,
+        m1Label: `原始秘密留存量`,
+        m1Delta: `验证端与账本完全不存储原始生物特征或 PIN`,
+        m2Label: `噪声混合切分矩阵`,
+        m2Delta: `强度调制、子区替换与刮痕噪声多层干扰`,
+        m3Label: `动态变异信物题库`,
+        m3Delta: `单一特征衍生海量不重复动态变异子题`,
+        m4Label: `零信任部署拓扑`,
+        m4Delta: `支持双边挑战应答与 FIDO 离线设备强化`,
+        s1Eyebrow: `01 · AI-ERA THREAT LANDSCAPE VS. LEGACY AUTHENTICATION`,
+        s1Title: `为何传统加密与单边 FIDO 在 AI 时代出现结构性盲区`,
+        s1Desc: `无论是银行主机集中存储指纹与密码，还是 FIDO 联盟将公私钥签名责任转嫁给用户手机，只要“验证凭证的基础秘密”长期静态存在于单一节点，AI 生成式攻击与端点入侵就能精准锁定目标。选择下方攻击场景，对比三代身份架构的防御表现。`,
+        t0Tab: `AI Deepfake 与静态生物特征重放`,
+        t1Tab: `数据库泄露与逆向特征反推`,
+        t2Tab: `终端设备破解与 FIDO 私钥冒用`,
+        t3Tab: `网络窃听与 IoT 节点硬件掉包`,
+        compLegacyLabel: `传统集中式验证`,
+        riskHigh: `高风险暴露`,
+        compLegacyHead: `传统密码与集中式生物识别`,
+        compFidoLabel: `单边无密码架构`,
+        riskMed: `单边责任盲区`,
+        compFidoHead: `传统无密码架构 (如单边 FIDO)`,
+        compDezetaLabel: `DEZETA 零信任架构`,
+        riskZero: `零秘密零信任防御`,
+        compDezetaHead: `DeZeta 去中心化动态验证`,
+        s2Eyebrow: `02 · DYNAMIC PROOF CHALLENGE & VARIATION CONTROL WORKBENCH`,
+        s2Title: `动态证明挑战、变异特征转换与双边零信任运算流`,
+        s2Desc: `DeZeta 将“注册／化身生成”与“登录／交易挑战”拆解为不可逆的数学与特征变异流程。证明端（Prover 11）依据验证端（Verifier 10）发送的“变异控制参数”，实时切换特征提取或 PIN 转换规则，产出当次专属的“待比对解答数据”。调整下方参数，实时观察 16 道证明子题与协议数据包的演变。`,
+        lblSubject: `独特特征类型 (Unique Feature)`,
+        optBio: `自然人生物特征 (指纹 / 声纹 / 人脸)`,
+        optPin: `自然人 PIN 码 + CRC 抗噪声编码`,
+        optIot: `IoT / 机器人 PUF 芯片指纹 + GPS`,
+        lblTopology: `比对部署架构 (Topology)`,
+        optProver: `Prover 边缘比对 + 混淆判定回传`,
+        optVerifier: `Verifier 端比对 (解答数据不出库)`,
+        optNfc: `共用终端机 + 专属 NFC 混淆对应卡`,
+        lblVariantSeed: `变异控制参数组 (Variant Seed 1–16)`,
+        lblActor: `测试主体身份 (Actor)`,
+        btnLegit: `本人实时特征`,
+        btnAttacker: `AI 窃取静态样本`,
+        ps0: `化身数字信物`,
+        ps1: `组装证明挑战`,
+        ps2: `变异特征转换`,
+        ps3: `解混淆与比对`,
+        ps4: `判定与扩充题库`,
+        btnNextStep: `推进至下一阶段 →`,
+        outMatchTitle: `16 道证明子题比对结果矩阵 (Answer Set vs. Result)`,
+        lblExpectedSet: `预期解答阵列 (Expected Answer Set · 16-bit)`,
+        lblObservedSet: `本次比对回传阵列 (To-Be-Compared Result)`,
+        outJsonTitle: `实时证明请求数据包格式 (FIG. 4A–4E / 8D SCHEMA)`,
+        s3Eyebrow: `03 · NOISE MIXER 62 & ANTI-EAVESDROPPING GARBLING LAB`,
+        s3Title: `16 子区域噪声混合器与双端 XOR 防窃听协议`,
+        s3Desc: `即使攻击者截获了证明请求或回传信号，也无法从中还原特征。验证执行单元内置的“噪声混合器（Noise Mixer 62）”会将变异特征图谱切分为 16 个子区域并注入三类非破坏性干扰；同时传输层通过与“防窃听协议参数”绑定的 XOR 查表进行位元混淆，确保线上数据包全程零明文。`,
+        labNoiseTag: `FIG. 6B / 7A / 7B · 16 子区域噪声混合器`,
+        labNoiseTitle: `16 子区域混合噪声矩阵 (点击任一区块切换干扰模式)`,
+        btnRandomNoise: `随机重新混合噪声`,
+        legClean: `O (00) 无噪声原区`,
+        legMod: `X₁ (01) 信号强度调制`,
+        legRep: `X₂ (10) 跨区数据替换`,
+        legScr: `X₃ (11) 刻意刮痕注入`,
+        labArrayLabel: `高强度交易验证回传之“噪声方法解答阵列” (Strong Verification Answer Array)`,
+        labXorTag: `FIG. 3B / 4C · 防窃听位元混淆协议`,
+        labXorTitle: `防窃听位元混淆 (XOR Garbling Pipeline)`,
+        labXorDesc: `切换验证端指定的防窃听协议参数（Protocol 101–104），观察原本的 16 位元比对解答集合如何在传送端经由 XOR 表转译为密态序列，并于接收端精准还原。`,
+        lblXorKey: `选择防窃听协议参数 (Verifier Protocol Key)`,
+        xorRow1: `1. 原始解答集 31`,
+        xorRow2: `2. XOR 表遮罩 30`,
+        xorRow3: `3. 线上混淆数据包 32`,
+        xorRow4: `4. 验证端还原 33`,
+        labXorNote: `注：在共用终端机场景（如 ATM、商店读卡器、共享汽车门锁）中，用户可通过个人专属 NFC IC 卡（User Garbling Corresponding Unit 53）提供个人混淆参数表，并支持通过多方计算（MPC）与边缘计算封装比对流程，降低终端计算负担。`,
+        s4Eyebrow: `04 · UNTAMPERABLE DIGITAL LEDGER, DID & EVOLVING NFT QUESTION BANK`,
+        s4Title: `不可篡改数字账本、DID 绑定与越用越强的动态题库`,
+        s4Desc: `通过将加密或混淆后的“变异数据—变异特征”成对写入不可篡改数字账本（如区块链 60）并绑定去中心化标识符（did:zeta:sov:...），每次成功的验证或高价值授权都能实时衍生全新 ID（如 1234567890 → 0987654321）与新子题群组。这些记录可视为用户专属的非同质化代币（NFT）信用凭证，且全程不保留任何隐私个人数据，天然符合 GDPR 规范。`,
+        chartTag: `题库成长与暴露对比曲线`,
+        chartTitle: `累计认证次数对变异题库规模与秘密暴露率的影响`,
+        ledgerTableTag: `账本动态关联记录`,
+        ledgerTableTitle: `数字账本动态扩充与跨设备可信关联示例`,
+        thStage: `阶段 / 交易事件`,
+        thId: `账本识别码 / DID`,
+        thTokens: `新增变异子题数`,
+        thEffect: `零信任安全效益`,
+        r1Stage: `化身注册 (Avatar Producing)`,
+        r1Eff: `公钥绑定 DID，私钥加密子题上链，零原始特征留存`,
+        r2Stage: `高金额授权交易`,
+        r2Eff: `结合多指纹与声纹/人脸确认清醒且非胁迫，启动高权限转账`,
+        r3Stage: `跨设备信用 / NFT 记录`,
+        r3Eff: `形成随时间演进的个人信用与生物特征轨迹，免重复 KYC`,
+        s5Eyebrow: `05 · REAL-WORLD ZERO-TRUST DEPLOYMENT SCENARIOS`,
+        s5Title: `从离线载体、防黄牛票券到 IoT 与 DAO 的全场域零信任落地`,
+        s5Desc: `DeZeta 的核心验证逻辑不局限于云端登录，更能延伸至无法随时联网的硬件终端、跨组织多方签名以及机器对机器（M2M）身份防伪架构。`,
+        app1Tag: `离线终端与 FIDO 双因子`,
+        app1Title: `离线终端、共享载体与冷钱包强化`,
+        app1Desc: `用户设备（手机、共享汽车、摩托车或加密货币冷钱包）产出证明请求后即刻删除原始特征。离线状态下仍可完成零信任解锁；证明请求在使用次数或时效届满后自动失效并要求重产，也能作为 FIDO 登录的第二道双向验证因子。`,
+        app2Tag: `不可转让数字票券`,
+        app2Title: `不可转让数字票券与防黄牛验证`,
+        app2Desc: `票券（900）将一次性密码 OTP（9001）与证明请求（9002）封装于数字文件中。验票时先比对首次生成时间戳与最新存储时间：若一致代表未曾转移可直接放行；若时间戳不一致，则强制要求持票人以本人特征开启 OTP。`,
+        app3Tag: `多方数字合约与 DAO`,
+        app3Title: `企业、组织与 DAO 多方数字合约签署`,
+        app3Desc: `针对需多人核准的数字合约或链上智能合约（1001），系统可将合约内容分别封装于对应用户的专属证明请求（1111–1115）中；唯有所有指定签署人皆以对应化身特征解锁并确认后，合约方正式生效。`,
+        app4Tag: `IoT 与机器人零信任网格`,
+        app4Title: `IoT 与机器人 PUF + GPS 双重防掉包`,
+        app4Desc: `出厂阶段以集成电路 PUF 物理不可克隆功能作为第一独特特征写入账本；部署初始化后将实体 GPS 位置纳入第二独特特征，借此同时防范远程伪造节点入侵与实体设备遭拔除掉包之攻击。`,
+        app5Tag: `隐私友好分润生态`,
+        app5Title: `免个资跨站登录与广告分润机制`,
+        app5Desc: `用户通过门户网站或 App 产生变异特征并上传不可篡改数据库后即可获取专属回馈；第三方服务（电商、网银、社交）接入该变异题库完成 zero-PII 登录验证，并向生态维护方提供分润。`,
+        footerTech: `去中心化零信任身份验证技术展示架构 · 核心技术依据美国发明专利 US 12,463,816 B2 设计说明。`,
+        footerMeta: `ZERO RAW SECRET STORAGE · DYNAMIC PROOF CHALLENGE · MULTI-LANGUAGE SHOWCASE`,
+        threats: [
+          {
+            legacy: [
+              `原始面部图像、指纹或声纹长期存于主机，一旦样本遭 AI 复制即可反复通过静态比对。`,
+              `缺乏动态切换的随机挑战机制，无法分辨实时本人与预录 Deepfake 合成影像。`
+            ],
+            fido: [
+              `验证仅在手机本地端单向解锁私钥，远端服务器（Verifier）无法参与并确认当下特征转换状态。`,
+              `AI 绕过本地传感或针对单一账号进行社工诱骗后，远端系统难以及时介入强制换题。`
+            ],
+            dezeta: [
+              `每次挑战皆由 Verifier 随机挑选变异控制参数，实时切换特征转换规则，静态 AI 样本完全无法命中。`,
+              `可整合多重指纹排列组合、声纹口令、人脸深度与体温传感，确认用户清醒且未受胁迫。`,
+              `搭配 16 子区域噪声混合器，迫使证明端精准指出噪声坐标与添加方式，彻底封杀重放攻击。`
+            ]
+          },
+          {
+            legacy: [
+              `账号密码或生物特征模板集中存放于银行或平台数据库，单一数据泄露即导致所有关联账户全面沦陷。`,
+              `黑客取得哈希或明文特征后，即可跨站发动 AI 自动化撞库攻击。`
+            ],
+            fido: [
+              `公钥虽存于服务器端，但私钥与个人特征对应完全集中于用户设备，无法防止用户端备份或设备遭渗透。`,
+              `跨平台同步私钥若遭云端账号联动入侵，将连带暴露所有绑定服务。`
+            ],
+            dezeta: [
+              `账本仅存储经“变异控制参数 + 混淆参数”转换后的“变异独特特征”，数学上无法从解答数据逆向反推原始秘密。`,
+              `证明子题可进一步以“个人专属 NFC 混淆对应卡”与随机数进行 XOR 混淆后再上链。`,
+              `每次成功验证皆扩充全新变异子题（如 abcDeF1–256），即使单批历史子题曝光也不影响未来安全。`
+            ]
+          },
+          {
+            legacy: [
+              `密码一旦被键盘记录或钓鱼取得，攻击者即可在任意远端设备无阻登录。`,
+              `手机丢失且锁屏密码遭破解时，App 内存储的凭证与生物缓存直接暴露。`
+            ],
+            fido: [
+              `FIDO 将保护私钥与执行验证的风险全数转嫁给用户；若手机遭木马攻破并取得私钥使用权甚至替换公钥，银行账户仍会被盗取。`,
+              `公私钥绑定静态设备，缺乏双边动态特征抽考机制。`
+            ],
+            dezeta: [
+              `采用挑战—应答（Challenge-Response）双边互信架构，证明端在生成证明请求后即删除原始特征，设备内不留底。`,
+              `可结合“共用终端 + 专属 NFC 混淆对应卡（53）”：必须持有实体 NFC 混淆表并实时提供本人特征，缺一不可。`,
+              `支持在 FIDO 注册与登录阶段嵌入 DeZeta DID 作为第二验证因子，补强 FIDO 单边认证盲区。`
+            ]
+          },
+          {
+            legacy: [
+              `明文或弱加密认证数据包在传输过程中易遭监听与重放；IoT 设备密钥写死于固件极易遭提取仿冒。`,
+              `合法 IoT 传感器若被实体拔除并替换为恶意设备，后端难以察觉异常。`
+            ],
+            fido: [
+              `FIDO 主要设计面向自然人浏览器与手机，缺乏针对无屏幕 IoT / 机器人结合实体位置特征的零信任防伪机制。`,
+              `缺乏传输层针对每次判定回传的动态防窃听位元遮罩。`
+            ],
+            dezeta: [
+              `Verifier 每次挑战皆夹带专属“防窃听协议参数（Protocol 101）”，将回传之 16 位元判定结果再次进行 XOR 混淆。`,
+              `IoT 设备在出厂时以芯片 PUF 物理不可克隆指纹作为第一特征，部署后加入 GPS 位置作为第二特征进行双因子连带认证。`,
+              `有效阻绝远程节点伪装与现场硬件拔除掉包，实现机器对机器（M2M）去中心化零信任架构。`
+            ]
+          }
+        ],
+        steps: [
+          {
+            badge: `STEP 01 · 化身产出数字信物`,
+            desc: `在化身注册阶段，用户提供一次性的独特特征，并搭配多组不同的“变异数据（Variant Data）”生成多枚互不相同且不可逆的数字信物（171、172…）。原始特征随即销毁，仅将变异子题写入不可篡改账本。`
+          },
+          {
+            badge: `STEP 02 · 组装证明请求挑战`,
+            desc: `当需要验证身份时，验证执行单元（101）依据用户 DID（did:zeta:sov:...）从题库中抽出对应子题，并混入其他用户的干扰子题，组成包含 16 道子题与防窃听协议参数的“证明问题集合”。`
+          },
+          {
+            badge: `STEP 03 · 变异控制参数实时转换`,
+            desc: `信号收发器（203）接收证明请求后，将“变异数据”送往参数处理单元（201），实时切换特征提取规则（200）或 PIN 转换规则（800），对受测者当下提供的特征进行同规则变异转换，产出待比对解答。`
+          },
+          {
+            badge: `STEP 04 · 解混淆与双边比对`,
+            desc: `若子题经过混淆加密，解混淆单元（52 / 822）会依混淆参数（及 NFC 混淆表）还原变异参考答案，交由比对单元（202）逐题核对 16 道子题，得出精确的 16 位元真假比对结果（或在 Verifier 端进行零暴露比对）。`
+          },
+          {
+            badge: `STEP 05 · 防窃听回传与题库扩充`,
+            desc: `比对结果经防窃听协议（Protocol 101）再次 XOR 混淆后传回 Verifier。验证通过后，系统除放行登录／高金额交易，亦可将本次新产生的变异数据对写回账本（新 ID 0987654321），持续壮大防御题库。`
+          }
+        ],
+        verdictPass: `验证通过 · 16/16 一致`,
+        verdictFail: `验证拒绝 · 检测到特征不符`,
+        verdictNotePass: `实时变异转换产出的 16 位元结果与预期解答集合“{bits}”完全吻合。即使 AI 拦截过往的静态数据，也无法推算本次变异控制参数（Seed #{seed}）的转换结果。`,
+        verdictNoteFail: `攻击者试图以 AI 合成或窃取的静态样本回应动态变异挑战，由于无法依照 Seed #{seed} 的变异控制参数切换提取规则，待比对解答在关键位元（红色标记）与预期阵列不符，系统立即拒绝访问。`,
+        chartDataset1: `累计不重复变异子题数 (题)`,
+        chartDataset2: `原始秘密暴露率 (%)`,
+        chartAxisX: `累计验证 / 重要交易次数`,
+        chartAxisY1: `动态变异子题总量`,
+        chartAxisY2: `原始特征暴露率 (%)`,
+        noiseMethods: [`O (无噪声)`, `X₁ (强度调制)`, `X₂ (跨区替换)`, `X₃ (刮痕注入)`]
+      },
+      'ja': {
+        pageTitle: `DeZeta — 分散型ゼロトラスト本人認証アーキテクチャ`,
+        brandSubtitle: `分散型ゼロトラスト認証アーキテクチャ`,
+        navThreats: `AI 脅威比較`,
+        navArch: `動的プロトコル検証`,
+        navLab: `ノイズ・難読化ラボ`,
+        navLedger: `台帳・活用事例`,
+        navPinDemo: `PIN 認証デモ`,
+        heroEyebrow: `US PATENT 12,463,816 B2 · ZERO-SECRET IDENTITY ARCHITECTURE`,
+        heroTitle: `AIが静的特徴を偽造できる時代、\n真の防御は「秘密を保存しない」こと。`,
+        heroLede: `従来のパスワードや集中型生体認証は検証側や端末側での秘密保持に依存し、単一侵害が全体崩壊を招きます。DeZetaは動的変異制御パラメータと不可逆デジタルトークンにより、生体・PIN原本を一切保存せずAIディープフェイクやDB漏洩を根本から遮断します。`,
+        heroCtaPrimary: `プロトコル検証シミュレータへ`,
+        heroCtaSecondary: `AI攻撃との防御比較を見る`,
+        m1Label: `生データ保持量`,
+        m1Delta: `検証側・台帳ともに生体原本やPINを一切不保持`,
+        m2Label: `ノイズ混合分割マトリクス`,
+        m2Delta: `信号変調・領域置換・スクラッチ注入による多重防御`,
+        m3Label: `動的トークン問題バンク`,
+        m3Delta: `単一特徴から非反復の変異サブ問題を大量生成`,
+        m4Label: `ゼロトラスト構成`,
+        m4Delta: `双方向チャレンジ応答とFIDOオフライン強化に対応`,
+        s1Eyebrow: `01 · AI-ERA THREAT LANDSCAPE VS. LEGACY AUTHENTICATION`,
+        s1Title: `従来の暗号化や片方向FIDOがAI時代に抱える構造的盲点`,
+        s1Desc: `サーバー側に生体テンプレートを保管する方式も、FIDOのように秘密鍵管理をユーザー端末に委ねる片方向方式も、静的な秘密がどこかに留まる限りAI生成攻撃や端末侵害の標的となります。以下の脅威シナリオから3世代の防御力を比較してください。`,
+        t0Tab: `AIディープフェイク・生体リプレイ攻撃`,
+        t1Tab: `DB漏洩と逆算による特徴復元`,
+        t2Tab: `端末侵害とFIDO秘密鍵の不正利用`,
+        t3Tab: `通信盗聴とIoTノード物理すり替え`,
+        compLegacyLabel: `従来型集中認証`,
+        riskHigh: `高リスク露出`,
+        compLegacyHead: `パスワード・集中型生体認証`,
+        compFidoLabel: `片方向パスワードレス`,
+        riskMed: `単一責任の盲点`,
+        compFidoHead: `従来型パスワードレス (片方向FIDO等)`,
+        compDezetaLabel: `DEZETA ゼロトラスト`,
+        riskZero: `秘密不保持ゼロトラスト`,
+        compDezetaHead: `DeZeta 分散型動的認証`,
+        s2Eyebrow: `02 · DYNAMIC PROOF CHALLENGE & VARIATION CONTROL WORKBENCH`,
+        s2Title: `動的証明チャレンジ・変異特徴変換・双方向ゼロトラスト処理`,
+        s2Desc: `DeZetaは「登録（アバター生成）」と「認証チャレンジ」を不可逆な変異計算へ分離します。Prover 11はVerifier 10から送られた変異制御パラメータに基づき抽出ルールやPIN変換ルールを即座に切り替え、その場限りの比較用回答を生成します。パラメータを操作して16問の証明セットとJSON変化を確認できます。`,
+        lblSubject: `固有特徴タイプ (Unique Feature)`,
+        optBio: `自然人の生体特徴 (指紋 / 声紋 / 顔)`,
+        optPin: `自然人 PIN + CRC 耐ノイズ符号化`,
+        optIot: `IoT / ロボット PUF チップ指紋 + GPS`,
+        lblTopology: `照合トポロジー (Topology)`,
+        optProver: `Prover エッジ照合 + 難読化判定返却`,
+        optVerifier: `Verifier 側照合 (正解データ非送信)`,
+        optNfc: `共用端末 + 専用NFC難読化テーブルカード`,
+        lblVariantSeed: `変異制御パラメータ組 (Variant Seed 1–16)`,
+        lblActor: `テスト主体 (Actor)`,
+        btnLegit: `本人リアルタイム特徴`,
+        btnAttacker: `AI複製静的サンプル`,
+        ps0: `トークン生成`,
+        ps1: `証明要求編成`,
+        ps2: `変異特徴変換`,
+        ps3: `復元・照合`,
+        ps4: `判定・台帳拡張`,
+        btnNextStep: `次のステップへ →`,
+        outMatchTitle: `16問 証明サブ問題照合マトリクス (Answer Set vs. Result)`,
+        lblExpectedSet: `期待解答ビット列 (Expected Answer Set · 16-bit)`,
+        lblObservedSet: `今回生成された比較結果 (To-Be-Compared Result)`,
+        outJsonTitle: `リアルタイム証明要求ペイロード (FIG. 4A–4E / 8D)`,
+        s3Eyebrow: `03 · NOISE MIXER 62 & ANTI-EAVESDROPPING GARBLING LAB`,
+        s3Title: `16分割ノイズミキサーと双方向XOR盗聴防止プロトコル`,
+        s3Desc: `通信経路で証明要求や判定結果が傍受されても元の特徴は解読できません。検証実行ユニット内のノイズミキサー（62）は回答データを16領域へ分割し3種の非破壊ノイズを注入。さらに盗聴防止プロトコルパラメータに連動するXORテーブルで応答ビット列を難読化します。`,
+        labNoiseTag: `FIG. 6B / 7A / 7B · 16領域ノイズミキサー`,
+        labNoiseTitle: `16分割ノイズマトリクス (各セルをクリックして干渉方式を切替)`,
+        btnRandomNoise: `ノイズパターン再生成`,
+        legClean: `O (00) ノイズなし`,
+        legMod: `X₁ (01) 信号強度変調`,
+        legRep: `X₂ (10) 他領域データ置換`,
+        legScr: `X₃ (11) スクラッチ注入`,
+        labArrayLabel: `高セキュリティ取引向け「ノイズ位置・手法回答配列」 (Answer Array)`,
+        labXorTag: `FIG. 3B / 4C · 盗聴防止ビット難読化`,
+        labXorTitle: `盗聴防止プロトコル (XOR Garbling Pipeline)`,
+        labXorDesc: `Verifier指定の盗聴防止プロトコル（Protocol 101–104）を切り替え、16ビットの判定集合が送信前にXORマスクで変換され、受信側で正確に復元される様子を確認できます。`,
+        lblXorKey: `盗聴防止プロトコル選択 (Verifier Protocol Key)`,
+        xorRow1: `1. 元判定配列 31`,
+        xorRow2: `2. XOR マスク 30`,
+        xorRow3: `3. 送信難読化データ 32`,
+        xorRow4: `4. 検証側復元値 33`,
+        labXorNote: `注記：ATM・店舗決済端末・シェアカーなどの共用端末では、個人専用のNFC ICカード（53）から固有の難読化テーブルを読み取り、MPC／エッジ計算で端末負荷を抑えながら安全に照合できます。`,
+        s4Eyebrow: `04 · UNTAMPERABLE DIGITAL LEDGER, DID & EVOLVING NFT QUESTION BANK`,
+        s4Title: `改ざん不可台帳・DID連携と利用ごとに進化するNFT問題バンク`,
+        s4Desc: `難読化・署名済みの変異データ対を改ざん不可台帳（ブロックチェーン60）へ記録しDID（did:zeta:sov:...）と紐付けることで、重要取引のたびに新ID（例：1234567890 → 0987654321）と新規サブ問題が追加されます。個人プライバシーを一切保持しないためGDPR要件にも適合します。`,
+        chartTag: `問題バンク拡張と露出率推移`,
+        chartTitle: `累計認証回数に対する変異サブ問題数と原本露出率の推移`,
+        ledgerTableTag: `台帳連携プログレッション`,
+        ledgerTableTitle: `デジタル台帳の動的拡張とクロスデバイス信頼連携例`,
+        thStage: `ステージ / イベント`,
+        thId: `台帳ID / DID`,
+        thTokens: `追加サブ問題数`,
+        thEffect: `ゼロトラスト効果`,
+        r1Stage: `アバター登録 (Avatar Producing)`,
+        r1Eff: `公開鍵をDIDへ紐付け、秘密鍵署名済みサブ問題を台帳記録`,
+        r2Stage: `高額送金・重要承認`,
+        r2Eff: `複数指紋＋声紋／顔で意識確認と強要検知を実施し高権限承認`,
+        r3Stage: `クロスデバイス信用 / NFT群`,
+        r3Eff: `時系列の個人信用・特徴変化記録として再KYC不要で他サービス連携`,
+        s5Eyebrow: `05 · REAL-WORLD ZERO-TRUST DEPLOYMENT SCENARIOS`,
+        s5Title: `オフライン端末・転売防止チケットからIoT・DAOまでの実装領域`,
+        s5Desc: `DeZetaの認証ロジックはクラウドログインに留まらず、常時接続できない端末、複数者契約署名、産業用IoTメッシュまでシームレスに適用可能です。`,
+        app1Tag: `オフライン & FIDO 2FA`,
+        app1Title: `オフライン端末・シェアモビリティ・コールドウォレット`,
+        app1Desc: `端末（スマホ、シェアカー、暗号資産コールドウォレット）は証明要求生成後に生体原本を即削除。オフライン環境でも解錠でき、使用回数・期限超過で自動失効し再生成を促します。FIDOの第2要素としても機能します。`,
+        app2Tag: `譲渡不可デジタルチケット`,
+        app2Title: `転売防止デジタルチケットとOTPカプセル化`,
+        app2Desc: `ワンタイムパスワードOTP（9001）と証明要求（9002）をチケットへ封入。初回保存タイムスタンプが一致すれば即時通過、別端末へ転送され時刻が変化した場合は本人の特徴応答なしにOTPを開封できません。`,
+        app3Tag: `マルチパーティ契約 / DAO`,
+        app3Title: `企業・組織・DAOにおける複数者スマートコントラクト署名`,
+        app3Desc: `5名の承認が必要なデジタル契約（1001）では、契約本文を各人の証明要求（1111–1115）に封入。全員が各自の化身特徴で応答・確認を完了した時点でのみ契約が有効化されます。`,
+        app4Tag: `IoT & ロボット M2M`,
+        app4Title: `PUFチップ指紋 + GPS位置によるIoT二重防偽`,
+        app4Desc: `製造時にICチップのPUF電子指紋を登録し、設置後にGPS位置情報を第2特徴として追加。遠隔からのなりすましノード侵入と、正規機器を物理的に抜いて差し替えるすり替え攻撃の双方を遮断します。`,
+        app5Tag: `プライバシー保護収益還元`,
+        app5Title: `個人データ非保持の横断ログインと広告還元モデル`,
+        app5Desc: `ポータルや専用アプリ経由で変異特徴バンクを登録したユーザーへ報酬を付与。外部ECや金融サービスはzero-PIIで台帳連携認証を利用し、プラットフォーム維持者へ対価を還元します。`,
+        footerTech: `DeZeta 分散型ゼロトラスト本人認証技術ショーケース · 米国特許 US 12,463,816 B2 技術開示に基づく解説`,
+        footerMeta: `ZERO RAW SECRET STORAGE · DYNAMIC PROOF CHALLENGE · MULTI-LANGUAGE SHOWCASE`,
+        threats: [
+          {
+            legacy: [
+              `顔画像や指紋・声紋原本がサーバーに保管され、AIで複製されると静的照合を容易に突破される。`,
+              `毎回のランダム変換チャレンジが存在しないため、リアルタイム本人と事前生成ディープフェイクを区別できない。`
+            ],
+            fido: [
+              `端末ローカルで片方向に秘密鍵を解錠する仕組みであり、検証サーバー側が特徴変換ルールを制御できない。`,
+              `ローカルセンサーのバイパスや単一アカウント侵害時に検証側が強制的に出題を切り替える手段が乏しい。`
+            ],
+            dezeta: [
+              `毎回Verifierがランダムな変異制御パラメータを発行し抽出ルールを切り替えるため、静的AI複製は一致しない。`,
+              `複数指紋の順列、発話パスコード、深度・体温検知を組み合わせ、覚醒状態と非強要を確認可能。`,
+              `16分割ノイズミキサーによりノイズ領域と注入手法の明示を求め、リプレイ攻撃を無力化する。`
+            ]
+          },
+          {
+            legacy: [
+              `パスワードや生体テンプレートが中央DBに集約されており、一度の漏洩で全サービスが連鎖的に侵害される。`,
+              `漏洩データを基にAIが自動クレデンシャルスタッフィングを実行できる。`
+            ],
+            fido: [
+              `秘密鍵や生体紐付けが端末・クラウド同期アカウント側に集中し、端末クラックや同期侵害の影響を受ける。`,
+              `装置内部の鍵管理領域への高度な攻撃リスクをユーザー側が単独で負う構造。`
+            ],
+            dezeta: [
+              `台帳に保存されるのは不可逆変換後の変異特徴のみであり、解答データと変異データから元の秘密を逆算できない。`,
+              `NFC難読化カード（53）と乱数によるXOR難読化を重ねたうえで公開台帳へ格納可能。`,
+              `認証成功ごとに新サブ問題群（abcDeF1–256）を拡張するため、過去の記録が流出しても将来認証に影響しない。`
+            ]
+          },
+          {
+            legacy: [
+              `キーロガーやフィッシングで奪われたパスワードは任意の端末から即座に悪用される。`,
+              `端末紛失・パスコード突破によりアプリ内キャッシュや生体情報が露出する。`
+            ],
+            fido: [
+              `秘密保持と本人確認の責任がユーザー端末へ転嫁され、スマホが侵害されて秘密鍵利用権や公開鍵が置換されると口座不正送金を防げない。`,
+              `静的デバイス鍵に依存し、双方向の動的特徴チェックを持たない。`
+            ],
+            dezeta: [
+              `証明要求の生成直後に端末から生体原本を削除するため、端末を奪取されても原本が存在しない。`,
+              `共用端末＋個人専用NFC難読化カード（53）構成により、物理カードとリアルタイム特徴の双方が必須。`,
+              `FIDO登録・ログインにDeZeta DIDを第2認証要素として統合し、片方向FIDOの盲点を補完。`
+            ]
+          },
+          {
+            legacy: [
+              `平文・固定鍵通信は中間者盗聴やリプレイの標的となり、IoT固定鍵はファームウェア抽出に脆弱。`,
+              `正規IoT機器を物理的に外して偽造機へ差し替えてもサーバー側から判別しにくい。`
+            ],
+            fido: [
+              `FIDOは主にブラウザ・スマホ向けであり、ディスプレイを持たないIoTや物理位置結合型のM2M防偽を想定していない。`,
+              `判定結果ビット列に対する通信ごとの動的XORマスク機構を持たない。`
+            ],
+            dezeta: [
+              `Verifierが毎回指定する盗聴防止プロトコルパラメータ（101）で16ビット判定結果をXOR難読化して返送。`,
+              `IoTのチップPUF電子指紋（第1特徴）と設置GPS位置（第2特徴）を同時検証。`,
+              `遠隔なりすましと物理ノードすり替えを同時に防ぐ分散型ゼロトラストM2M網を構築。`
+            ]
+          }
+        ],
+        steps: [
+          {
+            badge: `STEP 01 · 変異デジタルトークン生成`,
+            desc: `アバター登録時に一度だけ固有特徴を取得し、異なる変異データと組み合わせて複数の不可逆トークン（171、172…）を生成。直後に原本特徴を完全削除し、変異サブ問題のみを改ざん不可台帳へ格納します。`
+          },
+          {
+            badge: `STEP 02 · 動的証明要求セット編成`,
+            desc: `認証要求を受けると検証実行ユニット（101）がDID（did:zeta:sov:...）から該当サブ問題を抽出し、他ユーザーの問題をダミーとして混在させた16問セットと盗聴防止プロトコルを編成します。`
+          },
+          {
+            badge: `STEP 03 · 変異制御パラメータによる変換`,
+            desc: `信号送受信機（203）から変異データを受け取ったパラメータ処理部（201）が抽出ルール（200）やPIN変換ルール（800）を切り替え、入力された特徴をリアルタイムで変異回答へ変換します。`
+          },
+          {
+            badge: `STEP 04 · 復元・照合処理`,
+            desc: `難読化復元部（52 / 822）が難読化パラメータとNFCテーブルを用いて参照回答を復元し、比較部（202）が16問すべてを照合して16ビットの真偽判定配列を生成します。`
+          },
+          {
+            badge: `STEP 05 · 盗聴防止返却と問題バンク拡張`,
+            desc: `判定配列はProtocol 101で再度XOR難読化されVerifierへ送信。認証成功後はアクセス許可と同時に新規変異問題群（ID 0987654321）を台帳へ追記し、防御強度を自己増殖させます。`
+          }
+        ],
+        verdictPass: `認証成功 · 16/16 一致`,
+        verdictFail: `認証拒否 · 特徴不一致を検知`,
+        verdictNotePass: `リアルタイム変異変換による16ビット出力が期待配列「{bits}」と完全一致しました。過去の通信をAIが学習していても、今回のSeed #{seed}変換結果は再現不能です。`,
+        verdictNoteFail: `AI合成または盗難済み静的サンプルではSeed #{seed}の変異ルールを再現できず、赤色で示す重要ビット位置が不一致となったためアクセスを即座に遮断しました。`,
+        chartDataset1: `累計非反復サブ問題数`,
+        chartDataset2: `原本秘密露出率 (%)`,
+        chartAxisX: `累計認証 / 重要取引回数`,
+        chartAxisY1: `動的変異サブ問題総数`,
+        chartAxisY2: `原本特徴露出率 (%)`,
+        noiseMethods: [`O (非混合)`, `X₁ (強度変調)`, `X₂ (領域置換)`, `X₃ (スクラッチ)`]
+      },
+      'en': {
+        pageTitle: `DeZeta — Decentralized Zero-Trust Identity Verification Architecture`,
+        brandSubtitle: `Decentralized Zero-Trust Architecture`,
+        navThreats: `AI Threat Matrix`,
+        navArch: `Protocol Workbench`,
+        navLab: `Noise & Garbling Lab`,
+        navLedger: `Ledger & Use Cases`,
+        navPinDemo: `PIN Verification Demo`,
+        heroEyebrow: `US PATENT 12,463,816 B2 · ZERO-SECRET IDENTITY ARCHITECTURE`,
+        heroTitle: `When AI Can Forge Any Static Secret, True Security Stores None.`,
+        heroLede: `Legacy passwords and centralized biometric vaults rely on retaining raw secrets on servers or user devices—turning a single breach into total compromise. DeZeta replaces static credential storage with non-reversible variant tokens and dynamic proof challenges, neutralizing AI deepfakes, database leaks, and endpoint key theft.`,
+        heroCtaPrimary: `Launch Protocol Simulator`,
+        heroCtaSecondary: `Compare AI Defense Posture`,
+        m1Label: `RAW SECRET RETENTION`,
+        m1Delta: `Zero raw biometrics or PINs stored on verifiers or ledgers`,
+        m2Label: `NOISE-MIXED PARTITION`,
+        m2Delta: `16 sub-regions with intensity, swap & scratch interference`,
+        m3Label: `EPHEMERAL TOKEN BANK`,
+        m3Delta: `256+ non-repeating variant sub-questions per batch`,
+        m4Label: `ZERO-TRUST TOPOLOGY`,
+        m4Delta: `Bilateral challenge-response & offline FIDO enhancement`,
+        s1Eyebrow: `01 · AI-ERA THREAT LANDSCAPE VS. LEGACY AUTHENTICATION`,
+        s1Title: `Why Legacy Cryptography & Unilateral FIDO Break Down in the AI Era`,
+        s1Desc: `Whether a bank host hoards raw biometric templates or FIDO shifts private-key custody onto a user's smartphone, keeping static underlying secrets at any single node gives generative AI and endpoint malware a deterministic target. Select an attack scenario below to compare defense architectures.`,
+        t0Tab: `AI Deepfake & Biometric Replay`,
+        t1Tab: `Database Breach & Secret Inversion`,
+        t2Tab: `Endpoint Crack & FIDO Key Hijack`,
+        t3Tab: `Wire Eavesdropping & IoT Swap`,
+        compLegacyLabel: `LEGACY CENTRALIZED`,
+        riskHigh: `HIGH EXPOSURE`,
+        compLegacyHead: `Passwords & Centralized Biometrics`,
+        compFidoLabel: `UNILATERAL PASSWORDLESS`,
+        riskMed: `SINGLE-SIDE RISK`,
+        compFidoHead: `Unilateral Passkeys (e.g., FIDO Only)`,
+        compDezetaLabel: `DEZETA ARCHITECTURE`,
+        riskZero: `ZERO-SECRET DEFENSE`,
+        compDezetaHead: `DeZeta Decentralized Dynamic Auth`,
+        s2Eyebrow: `02 · DYNAMIC PROOF CHALLENGE & VARIATION CONTROL WORKBENCH`,
+        s2Title: `Dynamic Proof Challenges, Variant Conversion & Bilateral Zero-Trust`,
+        s2Desc: `DeZeta decouples avatar registration from live verification using one-way feature transformations. The Prover (11) dynamically switches extraction or PIN conversion rules according to Variation Control Parameters sent by the Verifier (10), producing ephemeral answer data without exposing the source secret. Adjust controls to inspect the 16-bit matrix and schema.`,
+        lblSubject: `Unique Feature Source`,
+        optBio: `Natural Person Biometric (Fingerprint / Voice / Face)`,
+        optPin: `Natural Person PIN + CRC Anti-Noise Coding`,
+        optIot: `IoT / Robot PUF Chip Fingerprint + GPS`,
+        lblTopology: `Verification Topology`,
+        optProver: `Prover-Side Comparison + Garbled Verdict`,
+        optVerifier: `Verifier-Side Comparison (Answer Kept Private)`,
+        optNfc: `Shared Terminal + Exclusive NFC Garbler Card`,
+        lblVariantSeed: `Variation Control Seed (1–16)`,
+        lblActor: `Simulated Actor`,
+        btnLegit: `Authentic Live Feature`,
+        btnAttacker: `AI Stolen Static Sample`,
+        ps0: `Mint Tokens`,
+        ps1: `Build Challenge`,
+        ps2: `Variant Extract`,
+        ps3: `De-Garble & Match`,
+        ps4: `Verdict & Enrich`,
+        btnNextStep: `Advance Stage →`,
+        outMatchTitle: `16-Sub-Question Comparison Matrix (Answer Set vs. Result)`,
+        lblExpectedSet: `Expected Answer Set (16-bit Bitstring)`,
+        lblObservedSet: `Prover To-Be-Compared Output`,
+        outJsonTitle: `Live Proof Request Payload (FIG. 4A–4E / 8D Schema)`,
+        s3Eyebrow: `03 · NOISE MIXER 62 & ANTI-EAVESDROPPING GARBLING LAB`,
+        s3Title: `16-Sub-Region Noise Mixer & Bilateral XOR Anti-Eavesdropping`,
+        s3Desc: `Even if an adversary intercepts a proof request or wire response, no underlying feature can be recovered. The Verifier's Noise Mixer (62) partitions answer data into 16 sub-regions with three non-destructive noise modes, while an XOR lookup bound to the anti-eavesdropping protocol masks every determination bitstring in transit.`,
+        labNoiseTag: `FIG. 6B / 7A / 7B · SUB-REGION NOISE MIXER`,
+        labNoiseTitle: `16-Sub-Region Noise Matrix (Click Any Cell to Cycle Noise Mode)`,
+        btnRandomNoise: `Randomize Noise Pattern`,
+        legClean: `O (00) Clean Region`,
+        legMod: `X₁ (01) Intensity Modulation`,
+        legRep: `X₂ (10) Sub-Region Swap`,
+        legScr: `X₃ (11) Scratch Injection`,
+        labArrayLabel: `Strong Verification Return: Noise Method Answer Array`,
+        labXorTag: `FIG. 3B / 4C · ANTI-EAVESDROPPING PROTOCOL`,
+        labXorTitle: `Wire-Level XOR Garbling Pipeline`,
+        labXorDesc: `Switch the Verifier's anti-eavesdropping protocol parameter (Protocol 101–104) to watch the 16-bit determination set transform into a masked payload over the wire and cleanly restore on receipt.`,
+        lblXorKey: `Verifier Anti-Eavesdropping Protocol Key`,
+        xorRow1: `1. Answer Set 31`,
+        xorRow2: `2. XOR Table 30`,
+        xorRow3: `3. Garbled Wire 32`,
+        xorRow4: `4. Restored Set 33`,
+        labXorNote: `Note: On shared terminals (ATMs, POS readers, shared-car locks), users tap an exclusive NFC IC card (User Garbling Corresponding Unit 53) holding their personal garbler table, and comparison can be wrapped via MPC and edge computing.`,
+        s4Eyebrow: `04 · UNTAMPERABLE DIGITAL LEDGER, DID & EVOLVING NFT QUESTION BANK`,
+        s4Title: `Untamperable Ledger, DID Binding & Self-Expanding NFT Question Bank`,
+        s4Desc: `By writing encrypted or garbled variant pairs onto an untamperable digital ledger (Blockchain 60) bound to a decentralized identifier (did:zeta:sov:...), every verified login or high-value transaction mints a fresh linked ID (e.g., 1234567890 → 0987654321) and new sub-questions. These records act as user-owned NFTs and portable credit trails with zero raw PII retained—aligned with GDPR.`,
+        chartTag: `QUESTION BANK EXPANSION VS. SECRET EXPOSURE`,
+        chartTitle: `Cumulative Verifications vs. Non-Repeating Sub-Questions & Exposure`,
+        ledgerTableTag: `LEDGER PROGRESSION · ID LINKAGE`,
+        ledgerTableTitle: `Dynamic Ledger Enrichment & Cross-Device Trust Linkage`,
+        thStage: `Stage / Transaction`,
+        thId: `Ledger ID / DID`,
+        thTokens: `Sub-Questions Added`,
+        thEffect: `Zero-Trust Security Benefit`,
+        r1Stage: `Avatar Producing Stage`,
+        r1Eff: `Public key bound to DID; private-key-signed sub-questions anchored with zero raw feature storage`,
+        r2Stage: `High-Value Authorization`,
+        r2Eff: `Combines multi-finger + voice/face liveness & anti-coercion check to unlock high-authority transfers`,
+        r3Stage: `Cross-Device Credit / NFTs`,
+        r3Eff: `Builds a time-evolving personal credit & feature audit trail portable across services without re-KYC`,
+        s5Eyebrow: `05 · REAL-WORLD ZERO-TRUST DEPLOYMENT SCENARIOS`,
+        s5Title: `From Offline Devices & Anti-Scalp Tickets to IoT Meshes & DAOs`,
+        s5Desc: `DeZeta's challenge-response engine extends beyond web login to offline mobility hardware, multi-party smart contracts, and tamper-resistant machine-to-machine authentication.`,
+        app1Tag: `OFFLINE & FIDO 2FA`,
+        app1Title: `Offline Terminals, Mobility & Cold Wallets`,
+        app1Desc: `Smartphones, shared cars, motorcycles, and crypto cold wallets delete raw captured features right after generating local proof requests. Devices authenticate offline, expire proofs after preset uses/time, and reinforce FIDO logins as a bilateral second factor.`,
+        app2Tag: `NON-TRANSFERABLE TICKET`,
+        app2Title: `Anti-Scalping Tickets with Encapsulated OTP`,
+        app2Desc: `Tickets (900) seal an OTP (9001) inside a proof request (9002). At the gate, matching creation/storage timestamps fast-track entry; if transferred to another device, the holder must resolve the proof request with their unique feature to reveal the OTP.`,
+        app3Tag: `MULTI-PARTY CONTRACT / DAO`,
+        app3Title: `Enterprise & DAO Multi-Signature Digital Contracts`,
+        app3Desc: `A digital or smart contract (1001) requiring five signers wraps its payload inside five personalized proof requests (1111–1115). The contract opens and takes legal effect only after every designated party authenticates.`,
+        app4Tag: `IOT & ROBOTICS MESH`,
+        app4Title: `PUF Chip Fingerprint + GPS Dual Anti-Swap`,
+        app4Desc: `Factories anchor an IC chip's Physically Unclonable Function (PUF) fingerprint at production, then bind deployment GPS coordinates as a second unique feature—blocking both remote node spoofing and physical hardware swap attacks.`,
+        app5Tag: `PRIVACY BENEFIT SHARING`,
+        app5Title: `Zero-PII Cross-Site Login & Reward Sharing`,
+        app5Desc: `Users mint variant tokens via a portal or app to earn rewards directly, while third-party e-commerce, banking, or gaming sites query the untamperable variant bank for zero-PII authentication and share ecosystem fees.`,
+        footerTech: `DeZeta Decentralized Zero-Trust Identity Showcase · Technical architecture grounded in US Patent 12,463,816 B2.`,
+        footerMeta: `ZERO RAW SECRET STORAGE · DYNAMIC PROOF CHALLENGE · MULTI-LANGUAGE SHOWCASE`,
+        threats: [
+          {
+            legacy: [
+              `Raw face, fingerprint, or voice templates sit on central servers; once copied, AI generators replay static templates endlessly.`,
+              `Lacks dynamic rule switching per challenge, making it vulnerable to pre-rendered deepfakes.`
+            ],
+            fido: [
+              `Authentication unlocks a local key unilaterally on the user's phone; the remote Verifier cannot dictate live feature conversion rules.`,
+              `If local sensors are bypassed or social engineering compromises one device, the verifier cannot enforce dynamic re-challenging.`
+            ],
+            dezeta: [
+              `Every challenge carries fresh variation control parameters from the Verifier, switching extraction rules so static AI clones miss.`,
+              `Supports multi-finger permutations, spoken passcodes, depth & temperature liveness to verify user awareness and non-coercion.`,
+              `Noise Mixer 62 forces provers to pinpoint noise coordinates and injection methods, defeating replay attacks.`
+            ]
+          },
+          {
+            legacy: [
+              `Passwords and biometric templates stored centrally mean one SQL or host breach compromises every linked account.`,
+              `Leaked credentials fuel automated AI credential-stuffing across platforms.`
+            ],
+            fido: [
+              `While servers hold public keys, private-key custody and biometric linkage live on user endpoints or cloud-synced keychains.`,
+              `Cloud account compromise exposing synced passkeys compromises all bound destinations.`
+            ],
+            dezeta: [
+              `Ledgers store only one-way variant features paired with variation & garbler parameters—raw secrets cannot be inverted mathematically.`,
+              `Sub-questions can be XOR-garbled with random seeds and an exclusive NFC garbler table before ledger anchoring.`,
+              `Each successful login expands the bank (abcDeF1–256), ensuring past records never weaken future challenges.`
+            ]
+          },
+          {
+            legacy: [
+              `Phished or keylogged passwords grant attackers immediate access from any remote terminal.`,
+              `A stolen smartphone with a cracked passcode exposes cached app credentials.`
+            ],
+            fido: [
+              `FIDO transfers secret-keeping liability to users; if malware cracks a phone to hijack private-key usage or swap public keys, accounts are still drained.`,
+              `Static device-bound keys lack bilateral live feature verification.`
+            ],
+            dezeta: [
+              `Provers delete captured unique features immediately after generating proof requests—zero raw secrets reside on the endpoint.`,
+              `Shared terminal + NFC Garbling Card (53) requires both the physical NFC table and live user feature simultaneously.`,
+              `Integrates DeZeta DID into FIDO registration and login as a bilateral second factor.`
+            ]
+          },
+          {
+            legacy: [
+              `Unmasked wire responses are open to interception; hardcoded IoT firmware keys are easily extracted and cloned.`,
+              `Swapping a legitimate IoT sensor for a rogue unit goes undetected by backend hosts.`
+            ],
+            fido: [
+              `FIDO targets human browsers and phones, lacking headless IoT PUF + physical location anti-swap verification.`,
+              `No per-session anti-eavesdropping bitmask on determination outputs.`
+            ],
+            dezeta: [
+              `Verifier embeds an anti-eavesdropping protocol parameter (Protocol 101) so the 16-bit verdict travels XOR-garbled.`,
+              `IoT devices pair factory PUF electronic fingerprints with deployment GPS coordinates as dual unique features.`,
+              `Blocks both remote impersonation and physical plug-swap tampering across decentralized M2M networks.`
+            ]
+          }
+        ],
+        steps: [
+          {
+            badge: `STEP 01 · AVATAR DIGITAL TOKEN MINTING`,
+            desc: `During avatar registration, the user supplies a unique feature once. Combined with distinct variant data, the generator mints multiple non-reversible digital tokens (171, 172…) and deletes the raw feature immediately.`
+          },
+          {
+            badge: `STEP 02 · PROOF CHALLENGE ASSEMBLY`,
+            desc: `On login, Verification Executing Unit (101) queries the user's DID (did:zeta:sov:...) on the ledger, mixes genuine sub-questions with decoy questions from other users into a 16-item set, and attaches Protocol 101.`
+          },
+          {
+            badge: `STEP 03 · VARIATION CONTROL CONVERSION`,
+            desc: `Signal Transceiver (203) routes variant data to Parameter Processing Unit (201), dynamically switching extraction (200) or PIN rules (800) to convert the live input into a one-time to-be-compared answer.`
+          },
+          {
+            badge: `STEP 04 · DE-GARBLING & COMPARISON`,
+            desc: `De-garbling Unit (52 / 822) restores the reference variant answers using garbler parameters (and optional NFC card 53), letting Comparison Unit (202) evaluate all 16 sub-questions into a 16-bit result.`
+          },
+          {
+            badge: `STEP 05 · GARBLED RETURN & BANK EXPANSION`,
+            desc: `The 16-bit determination is XOR-garbled via Protocol 101 and returned to the Verifier. Upon passing, access is granted and newly generated variant pairs are anchored under a linked ID (0987654321).`
+          }
+        ],
+        verdictPass: `AUTHENTICATED · 16/16 MATCH`,
+        verdictFail: `REJECTED · MISMATCH DETECTED`,
+        verdictNotePass: `The live variant conversion output matches the expected 16-bit answer set "${'{bits}'}" exactly. Even with stolen historical payloads, an AI attacker cannot deduce the rule for Seed #${'{seed}'}.`,
+        verdictNoteFail: `The AI-forged or replayed static sample fails to adapt to Variation Control Seed #${'{seed}'}, producing bit mismatches (highlighted in red) against the expected answer set. Access is denied.`,
+        chartDataset1: `Cumulative Unique Sub-Questions`,
+        chartDataset2: `Raw Secret Exposure (%)`,
+        chartAxisX: `Cumulative Authentications / Transactions`,
+        chartAxisY1: `Total Dynamic Sub-Questions`,
+        chartAxisY2: `Raw Feature Exposure (%)`,
+        noiseMethods: [`O (Clean)`, `X₁ (Intensity)`, `X₂ (Swap)`, `X₃ (Scratch)`]
+      }
+    };
+
+    // =========================================================================
+    // 2. Language Switching
+    // =========================================================================
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      const dict = I18N[lang];
+
+      const htmlMap = {
+        'zh-TW': 'zh-Hant-TW',
+        'zh-CN': 'zh-Hans-CN',
+        'ja': 'ja',
+        'en': 'en'
+      };
+      document.documentElement.lang = htmlMap[lang] || 'zh-Hant-TW';
+      document.title = dict.pageTitle;
+
+      // Update pressed states on language buttons
+      ['zh-TW', 'zh-CN', 'ja', 'en'].forEach(function (code) {
+        const btn = document.getElementById('lang-' + code);
+        if (btn) btn.setAttribute('aria-pressed', code === lang ? 'true' : 'false');
+      });
+
+      // Translate all static data-i18n elements
+      const nodes = document.querySelectorAll('[data-i18n]');
+      nodes.forEach(function (el) {
+        const key = el.getAttribute('data-i18n');
+        if (key && typeof dict[key] === 'string') {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Re-render interactive sections in the active language
+      selectThreat(currentThreatIdx);
+      updateSimulation();
+      renderNoiseMatrix();
+      updateXorPipeline();
+      renderGrowthChart();
+    }
+
+    // =========================================================================
+    // 3. Section 1: Threat Comparison Switcher
+    // =========================================================================
+    function selectThreat(idx) {
+      currentThreatIdx = idx;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('threat-btn-' + i);
+        if (btn) btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      }
+
+      const data = I18N[currentLang].threats[idx];
+      if (!data) return;
+
+      renderList('comp-legacy-list', data.legacy);
+      renderList('comp-fido-list', data.fido);
+      renderList('comp-dezeta-list', data.dezeta);
+    }
+
+    function renderList(elId, items) {
+      const ul = document.getElementById(elId);
+      if (!ul) return;
+      ul.innerHTML = '';
+      items.forEach(function (text) {
+        const li = document.createElement('li');
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+    }
+
+    // =========================================================================
+    // 4. Section 2: Protocol Workbench & SVG Schematic
+    // =========================================================================
+    function syncSeedFromSlider(val) {
+      const numEl = document.getElementById('sim-seed-number');
+      if (numEl) numEl.value = val;
+      updateSimulation();
+    }
+
+    function syncSeedFromNumber(val) {
+      let clamped = parseInt(val, 10);
+      if (isNaN(clamped)) clamped = 1;
+      if (clamped < 1) clamped = 1;
+      if (clamped > 16) clamped = 16;
+      const rangeEl = document.getElementById('sim-seed-range');
+      if (rangeEl) rangeEl.value = clamped;
+      updateSimulation();
+    }
+
+    function setActor(isLegit) {
+      currentActorLegit = isLegit;
+      const legitBtn = document.getElementById('actor-legit');
+      const attBtn = document.getElementById('actor-attacker');
+      if (legitBtn) legitBtn.setAttribute('aria-pressed', isLegit ? 'true' : 'false');
+      if (attBtn) attBtn.setAttribute('aria-pressed', isLegit ? 'false' : 'true');
+      updateSimulation();
+    }
+
+    function setProtocolStep(stepIdx) {
+      currentStepIdx = stepIdx;
+      updateSimulation();
+    }
+
+    function advanceProtocolStep() {
+      currentStepIdx = (currentStepIdx + 1) % 5;
+      updateSimulation();
+    }
+
+    function getSeedNumber() {
+      const rangeEl = document.getElementById('sim-seed-range');
+      let v = rangeEl ? parseInt(rangeEl.value, 10) : 5;
+      if (isNaN(v) || v < 1) v = 1;
+      if (v > 16) v = 16;
+      return v;
+    }
+
+    function buildExpectedBits(seed) {
+      // Deterministic 16-bit vector with 2-3 active sub-questions shifted by seed (like 0010000000010000)
+      const bits = new Array(16).fill(0);
+      const p1 = (seed + 1) % 16;
+      const p2 = (seed * 3 + 5) % 16;
+      const p3 = (seed * 5 + 10) % 16;
+      bits[p1] = 1;
+      bits[p2] = 1;
+      if (p3 !== p1 && p3 !== p2) bits[p3] = 1;
+      return bits;
+    }
+
+    function updateSimulation() {
+      const dict = I18N[currentLang];
+      const subjectEl = document.getElementById('sim-subject');
+      const modeEl = document.getElementById('sim-mode');
+      const subject = subjectEl ? subjectEl.value : 'biometric';
+      const mode = modeEl ? modeEl.value : 'prover-garble';
+      const seed = getSeedNumber();
+
+      // Update step strip state
+      for (let i = 0; i < 5; i++) {
+        const sBtn = document.getElementById('pstep-' + i);
+        if (sBtn) {
+          if (i === currentStepIdx) {
+            sBtn.setAttribute('aria-current', 'step');
+          } else {
+            sBtn.removeAttribute('aria-current');
+          }
+        }
+      }
+
+      const stepInfo = dict.steps[currentStepIdx];
+      const badgeEl = document.getElementById('sim-step-badge');
+      const descEl = document.getElementById('sim-step-desc');
+      if (badgeEl && stepInfo) badgeEl.textContent = stepInfo.badge;
+      if (descEl && stepInfo) descEl.textContent = stepInfo.desc;
+
+      // Highlight SVG nodes & arrows based on currentStepIdx
+      updateSvgHighlight(currentStepIdx, subject, mode);
+
+      // Build 16-bit comparison arrays
+      const expected = buildExpectedBits(seed);
+      const observed = expected.map(function (b, idx) {
+        if (currentActorLegit) return b;
+        // Attacker uses stale static rule -> misses dynamic positions
+        if (b === 1) return 0;
+        return (idx === (seed % 16)) ? 1 : 0;
+      });
+
+      const expStr = expected.join('');
+      renderBitRow('expected-bits', expected, expected, true);
+      renderBitRow('observed-bits', observed, expected, false);
+
+      const chip = document.getElementById('sim-verdict-chip');
+      const note = document.getElementById('sim-verdict-note');
+      if (chip) {
+        chip.textContent = currentActorLegit ? dict.verdictPass : dict.verdictFail;
+        chip.className = currentActorLegit ? 'status-chip chip-sage' : 'status-chip chip-error';
+      }
+      if (note) {
+        const tpl = currentActorLegit ? dict.verdictNotePass : dict.verdictNoteFail;
+        note.textContent = tpl.replace('{bits}', expStr).replace('{seed}', String(seed));
+      }
+
+      // Build live JSON payload schema grounded in FIG. 4A–4E / 8D
+      const jsonEl = document.getElementById('sim-json-preview');
+      const schemaTag = document.getElementById('sim-schema-tag');
+      if (schemaTag) {
+        schemaTag.textContent = subject === 'pin' ? 'FIG. 8D · PIN + CRC' : (mode === 'shared-nfc' ? 'FIG. 4E + NFC 53' : 'FIG. 4C / 4E · PROTOCOL 101');
+      }
+
+      if (jsonEl) {
+        const ruleCode = 1390 + seed * 4;
+        const garblerCode = mode === 'verifier-only' ? 0 : (800 + seed * 2);
+        const payload = subject === 'pin'
+          ? {
+              timestamp: '2026-12-08 09:42:15',
+              challenger: 'abcBank',
+              protocol: 101,
+              id: 'did:zeta:sov:WRfXPg8dantKVubE3HX8pw',
+              pinRuleSeed: ruleCode,
+              crcAntiNoise: '0xA7F3',
+              garbler: garblerCode,
+              rawdata: '3dFADB7391e63ACb7bBde7E4075CAc46Ba6E4DC0',
+              answerMask16Bit: expStr
+            }
+          : {
+              timestamp: '2026-12-08 09:42:15',
+              challenger: subject === 'iot' ? 'IoT_ZeroTrust_Mesh' : 'abcBank',
+              protocol: mode === 'verifier-only' ? 'verifier_private' : 101,
+              dezeta: '1234567890',
+              id: 'did:zeta:sov:WRfXPg8dantKVubE3HX8pw',
+              publicKey: 'H3C2AVvLMv6qmMNam3uVAjZpfkcJCwDwnZn6z3wXmqPV',
+              featureType: subject === 'iot' ? 'PUF_Chip + GPS_Loc' : 'Variant_Biometrics',
+              variationParam: ruleCode,
+              garbler: garblerCode,
+              abcDeF: ['abcDeF1', 'abcDeF2', '... (16 sub-questions)', 'abcDeF256']
+            };
+
+        jsonEl.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      // Sync XOR lab input to current expected bits
+      updateXorPipeline();
+    }
+
+    function renderBitRow(containerId, bits, expectedBits, isReference) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      bits.forEach(function (bit, i) {
+        const cell = document.createElement('span');
+        cell.className = 'bit-cell';
+        if (!isReference && bit !== expectedBits[i]) {
+          cell.classList.add('is-mismatch');
+        } else if (bit === 1) {
+          cell.classList.add('is-one');
+        }
+        cell.textContent = String(bit);
+        cell.title = 'Q' + (i + 1);
+        wrap.appendChild(cell);
+      });
+    }
+
+    function updateSvgHighlight(stepIdx, subject, mode) {
+      const nodes = {
+        user: document.getElementById('svg-node-user'),
+        prover: document.getElementById('svg-node-prover'),
+        verifier: document.getElementById('svg-node-verifier'),
+        ledger: document.getElementById('svg-node-ledger')
+      };
+      const links = {
+        up: document.getElementById('svg-link-up'),
+        pv: document.getElementById('svg-link-pv'),
+        vp: document.getElementById('svg-link-vp'),
+        vl: document.getElementById('svg-link-vl')
+      };
+      const subText = document.getElementById('svg-user-sub');
+      const proverBot = document.getElementById('svg-prover-bot');
+
+      if (subText) {
+        subText.textContent = subject === 'pin' ? 'PIN + CRC' : (subject === 'iot' ? 'PUF + GPS' : 'Biometric');
+      }
+      if (proverBot) {
+        proverBot.textContent = mode === 'verifier-only'
+          ? 'Answer Sent to Verifier'
+          : (mode === 'shared-nfc' ? 'NFC Table 53 + MPC' : 'Comparison 202 / MPC');
+      }
+
+      Object.keys(nodes).forEach(function (k) {
+        if (nodes[k]) nodes[k].setAttribute('stroke', 'var(--outline)');
+      });
+      Object.keys(links).forEach(function (k) {
+        if (links[k]) {
+          links[k].setAttribute('stroke', 'var(--outline)');
+          links[k].setAttribute('marker-end', 'url(#arrow-muted)');
+        }
+      });
+
+      function activateNode(el) {
+        if (el) el.setAttribute('stroke', 'var(--primary)');
+      }
+      function activateLink(el) {
+        if (el) {
+          el.setAttribute('stroke', 'var(--primary)');
+          el.setAttribute('marker-end', 'url(#arrow-cyan)');
+        }
+      }
+
+      if (stepIdx === 0) {
+        activateNode(nodes.user);
+        activateNode(nodes.prover);
+        activateNode(nodes.ledger);
+        activateLink(links.up);
+        activateLink(links.vl);
+      } else if (stepIdx === 1) {
+        activateNode(nodes.verifier);
+        activateNode(nodes.ledger);
+        activateLink(links.vl);
+        activateLink(links.vp);
+      } else if (stepIdx === 2) {
+        activateNode(nodes.user);
+        activateNode(nodes.prover);
+        activateLink(links.up);
+        activateLink(links.vp);
+      } else if (stepIdx === 3) {
+        activateNode(nodes.prover);
+        if (mode === 'verifier-only') activateNode(nodes.verifier);
+        activateLink(links.pv);
+      } else {
+        activateNode(nodes.prover);
+        activateNode(nodes.verifier);
+        activateNode(nodes.ledger);
+        activateLink(links.pv);
+        activateLink(links.vl);
+      }
+    }
+
+    // =========================================================================
+    // 5. Section 3: 16-Sub-Region Noise Mixer & XOR Pipeline
+    // =========================================================================
+    function renderNoiseMatrix() {
+      const grid = document.getElementById('noise-matrix-grid');
+      if (!grid) return;
+      const dict = I18N[currentLang];
+      const marks = ['O', 'X₁', 'X₂', 'X₃'];
+      const codes = ['00', '01', '10', '11'];
+
+      grid.innerHTML = '';
+      noiseGridState.forEach(function (mode, idx) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'noise-cell mode-' + mode;
+        btn.onclick = function () { cycleNoiseCell(idx); };
+        btn.setAttribute('aria-label', 'Region ' + (idx + 1) + ': ' + dict.noiseMethods[mode]);
+
+        const spanIdx = document.createElement('span');
+        spanIdx.className = 'noise-idx';
+        spanIdx.textContent = 'R' + String(idx + 1).padStart(2, '0');
+
+        const spanMark = document.createElement('span');
+        spanMark.className = 'noise-mark';
+        spanMark.textContent = marks[mode];
+
+        const spanCode = document.createElement('span');
+        spanCode.className = 'noise-code';
+        spanCode.textContent = codes[mode];
+
+        btn.appendChild(spanIdx);
+        btn.appendChild(spanMark);
+        btn.appendChild(spanCode);
+        grid.appendChild(btn);
+      });
+
+      const binEl = document.getElementById('noise-array-binary');
+      const methEl = document.getElementById('noise-array-methods');
+      if (binEl) {
+        const ox = noiseGridState.map(function (m) { return m === 0 ? '0' : '1'; }).join(' ');
+        binEl.textContent = 'O/X Array: [' + ox + ']';
+      }
+      if (methEl) {
+        const ms = noiseGridState.map(function (m) { return codes[m]; }).join(' ');
+        methEl.textContent = '2-bit Method Codes: [' + ms + ']';
+      }
+    }
+
+    function cycleNoiseCell(idx) {
+      noiseGridState[idx] = (noiseGridState[idx] + 1) % 4;
+      renderNoiseMatrix();
+    }
+
+    function randomizeNoiseMatrix() {
+      for (let i = 0; i < noiseGridState.length; i++) {
+        const r = Math.random();
+        if (r < 0.56) noiseGridState[i] = 0;
+        else if (r < 0.72) noiseGridState[i] = 1;
+        else if (r < 0.86) noiseGridState[i] = 2;
+        else noiseGridState[i] = 3;
+      }
+      renderNoiseMatrix();
+    }
+
+    function updateXorPipeline() {
+      const sel = document.getElementById('xor-protocol-select');
+      const proto = sel ? sel.value : '101';
+      const masks = {
+        '101': '1011001010011100',
+        '102': '0110110101100011',
+        '103': '1100101001011010',
+        '104': '0011110011000101'
+      };
+      const mask = masks[proto] || masks['101'];
+      const orig = buildExpectedBits(getSeedNumber()).join('');
+
+      let garbled = '';
+      let restored = '';
+      for (let i = 0; i < 16; i++) {
+        const b = parseInt(orig[i], 10);
+        const m = parseInt(mask[i], 10);
+        const g = b ^ m;
+        garbled += String(g);
+        restored += String(g ^ m);
+      }
+
+      const oEl = document.getElementById('xor-orig');
+      const mEl = document.getElementById('xor-mask');
+      const gEl = document.getElementById('xor-garbled');
+      const rEl = document.getElementById('xor-restored');
+
+      if (oEl) oEl.textContent = orig;
+      if (mEl) mEl.textContent = mask;
+      if (gEl) gEl.textContent = garbled;
+      if (rEl) rEl.textContent = restored;
+    }
+
+    // =========================================================================
+    // 6. Section 4: Chart.js Question Bank Growth Chart
+    // =========================================================================
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderGrowthChart() {
+      const canvas = document.getElementById('questionGrowthChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const dict = I18N[currentLang];
+      const cyan = getCssToken('--data-1');
+      const cyanFill = getCssToken('--data-1-fill');
+      const sage = getCssToken('--data-2');
+      const textColor = getCssToken('--on-surface-variant');
+      const gridColor = getCssToken('--outline-variant');
+
+      const labels = ['Init', '#2', '#4', '#6', '#8', '#10', '#12'];
+      const subQuestions = [256, 512, 768, 1024, 1280, 1536, 1792];
+      const exposure = [0, 0, 0, 0, 0, 0, 0];
+
+      if (growthChartInstance) {
+        growthChartInstance.destroy();
+      }
+
+      growthChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: dict.chartDataset1,
+              data: subQuestions,
+              borderColor: cyan,
+              backgroundColor: cyanFill,
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              yAxisID: 'y'
+            },
+            {
+              label: dict.chartDataset2,
+              data: exposure,
+              borderColor: sage,
+              backgroundColor: sage,
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: {
+                color: textColor,
+                font: { family: getCssToken('--font-label'), size: 12 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: dict.chartAxisX, color: textColor },
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              title: { display: true, text: dict.chartAxisY1, color: cyan },
+              ticks: { color: cyan },
+              grid: { color: gridColor }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              title: { display: true, text: dict.chartAxisY2, color: sage },
+              ticks: { color: sage },
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. Initialization & Scroll Reveal
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+
+      setLanguage('zh-TW');
+
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        reveals.forEach(function (el) { obs.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    });
+  </script>
+</body>
+</html>

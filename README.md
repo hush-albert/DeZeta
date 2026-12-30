@@ -4,7 +4,7 @@
 
 A source-available technical demo of dynamic challenge–response identity verification with non-retained PINs, based on the architecture described in US 12,463,816 B2 and TW I906543 B.
 
-[Live demo](https://DeZeta.m-data.org/) · [Technical overview](https://DeZeta.m-data.org/tech/) · [Protocol](docs/protocol.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Licensing](LICENSING.md) · [Patent notice](PATENT-NOTICE.md)
+[Live demo](https://dezeta.m-data.org/) · [Technical overview](https://dezeta.m-data.org/tech/) · [Protocol](docs/protocol.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Licensing](LICENSING.md) · [Patent notice](PATENT-NOTICE.md)
 
 > **Status:** 技術示範，不是 production-ready 身分驗證服務。請先閱讀 [Safety & limitations](#安全與限制)。
 >

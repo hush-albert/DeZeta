@@ -2,6 +2,8 @@
 
 本文件描述這個公開 repo 的元件、資料流、信任邊界與專利模組對照。實作位於 `apps/` 與 `packages/`，封包與 API 契約見 [protocol.md](protocol.md)。
 
+延伸參考：線上互動技術說明頁 <https://dezeta.m-data.org/tech/>；其靜態原始檔位於 [apps/prover-web/public/tech/index.html](../apps/prover-web/public/tech/index.html)。
+
 ## 設計目標
 
 1. 原始 PIN 只存在證明端記憶體；不上傳、不寫入儲存。

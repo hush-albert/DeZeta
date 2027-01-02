@@ -31,10 +31,3 @@ DeZeta 第一階段 MVP 採**雙重授權**：社群／測試用途走 BSL 1.1�
 ## 4. 貢獻
 
 因為本專案採雙重授權並保留專利權，較大的程式貢獻需先與權利人確認貢獻條款與後續商業授權的可行性，詳見 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-## 5. 對外發布前檢查
-
-- [x] `LICENSE` 的 Licensor 填入 Pei-Hua Hung & Cheng-Chang Tseng（New Taipei / Taipei, Taiwan）。
-- [x] [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md) 填入授權主體與商業聯絡窗口 `jctseng30@gmail.com`。
-- [ ] 確認著作權與 US／TW 專利權人可以指定該授權主體與商業授權窗口。
-- [ ] 由律師確認 BSL 1.1 參數、Change License、AGPLv3 的專利條款與貢獻政策。
